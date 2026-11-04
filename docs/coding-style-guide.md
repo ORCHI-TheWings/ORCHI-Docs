@@ -5,27 +5,27 @@ CI에서 린터를 통과한 PR만 병합합니다. GitHub의 강제 적용 상�
 
 ## 파트별 기준
 
-| 파트 | 스타일 가이드 | 포매터 | 린터 |
-| --- | --- | --- | --- |
-| BE (Java + Spring Boot) | [Google Java Style](https://google.github.io/styleguide/javaguide.html) | Spotless + google-java-format | Checkstyle (`google_checks.xml`) |
-| FE (TypeScript + React Native + Expo) | [Google TypeScript Style](https://google.github.io/styleguide/tsguide.html), 팀 FE 스타일 가이드(Notion) | Prettier 3 | ESLint 9, `@react-native/eslint-config` |
-| AI (Python) | [Google Python Style](https://google.github.io/styleguide/pyguide.html) | Ruff (`ruff format`) | Ruff (`ruff check`) + mypy |
+| 파트                                  | 스타일 가이드                                                                                            | 포매터                        | 린터                                    |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------- |
+| BE (Java + Spring Boot)               | [Google Java Style](https://google.github.io/styleguide/javaguide.html)                                  | Spotless + google-java-format | Checkstyle (`google_checks.xml`)        |
+| FE (TypeScript + React Native + Expo) | [Google TypeScript Style](https://google.github.io/styleguide/tsguide.html), 팀 FE 스타일 가이드(Notion) | Prettier 3                    | ESLint 9, `@react-native/eslint-config` |
+| AI (Python)                           | [Google Python Style](https://google.github.io/styleguide/pyguide.html)                                  | Ruff (`ruff format`)          | Ruff (`ruff check`) + mypy              |
 
 ## 실행 명령
 
-| 파트 | 포맷 자동 정리 | CI와 동일한 검사 |
-| --- | --- | --- |
-| BE (`be/`) | `./gradlew spotlessApply` | `./gradlew spotlessCheck checkstyleMain checkstyleTest` |
-| FE | `npm run format` | `npm run format:check && npm run lint && npm run typecheck` |
-| AI (`ai/`) | `ruff format . && ruff check . --fix` | `ruff format --check . && ruff check . && mypy .` |
+| 파트       | 포맷 자동 정리                        | CI와 동일한 검사                                            |
+| ---------- | ------------------------------------- | ----------------------------------------------------------- |
+| BE (`be/`) | `./gradlew spotlessApply`             | `./gradlew spotlessCheck checkstyleMain checkstyleTest`     |
+| FE         | `npm run format`                      | `npm run format:check && npm run lint && npm run typecheck` |
+| AI (`ai/`) | `ruff format . && ruff check . --fix` | `ruff format --check . && ruff check . && mypy .`           |
 
 ## CI 병합 기준
 
-| 저장소 | 병합 필수 체크 |
-| --- | --- |
-| Backend | `pr-title`, `be-lint`, `be-test`, `ai-lint`, `ai-test` |
-| Frontend | `pr-title`, `fe-lint`, `fe-test` |
-| Docs | `pr-title`, `docs-lint` |
+| 저장소   | 병합 필수 체크                                         |
+| -------- | ------------------------------------------------------ |
+| Backend  | `pr-title`, `be-lint`, `be-test`, `ai-lint`, `ai-test` |
+| Frontend | `pr-title`, `fe-lint`, `fe-test`                       |
+| Docs     | `pr-title`, `docs-lint`                                |
 
 ## 규칙 예외와 변경
 

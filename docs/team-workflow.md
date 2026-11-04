@@ -9,16 +9,16 @@
 
 `<type>(<scope>): <subject>` 형식을 사용합니다. subject는 소문자로 시작합니다.
 
-| type | 용도 |
-| --- | --- |
-| `feat` | 기능 추가 |
-| `fix` | 버그 수정 |
-| `docs` | 문서 |
-| `style` | 동작 변경 없는 포맷 수정 |
-| `refactor` | 리팩터링 |
-| `perf` | 성능 개선 |
-| `test` | 테스트 |
-| `build` · `ci` · `chore` | 빌드, CI, 기타 |
+| type                     | 용도                     |
+| ------------------------ | ------------------------ |
+| `feat`                   | 기능 추가                |
+| `fix`                    | 버그 수정                |
+| `docs`                   | 문서                     |
+| `style`                  | 동작 변경 없는 포맷 수정 |
+| `refactor`               | 리팩터링                 |
+| `perf`                   | 성능 개선                |
+| `test`                   | 테스트                   |
+| `build` · `ci` · `chore` | 빌드, CI, 기타           |
 
 병합은 Squash merge만 허용하며 PR 제목이 main의 커밋 메시지가 됩니다.
 그래서 CI가 PR 제목 형식을 검사합니다(`pr-title`).
