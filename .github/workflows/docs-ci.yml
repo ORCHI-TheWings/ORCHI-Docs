@@ -1,0 +1,28 @@
+name: Docs CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: docs-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Required check: Markdown style + broken relative links
+  docs-lint:
+    name: docs-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: DavidAnson/markdownlint-cli2-action@v20
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          # --offline: only verify links to files inside this repository
+          args: --offline --no-progress '**/*.md'
+          fail: true
