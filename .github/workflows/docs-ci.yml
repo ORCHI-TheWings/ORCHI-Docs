@@ -20,6 +20,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          # --offline: only verify links to files inside this repository
+          args: --offline --no-progress '**/*.md'
+          fail: true
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
@@ -27,8 +32,3 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - uses: lycheeverse/lychee-action@v2
-        with:
-          # --offline: only verify links to files inside this repository
-          args: --offline --no-progress '**/*.md'
-          fail: true
