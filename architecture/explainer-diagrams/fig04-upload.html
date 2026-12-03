@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>악보 파일 업로드: 바이트는 S3로 직접</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans+Mono:wght@400;500&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@400&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      background: #f3f3f3;
+      color: #222222;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: 'Noto Sans Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b6b6b;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: #222222;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · 파일 업로드</p>
+    <h1>악보 파일 업로드: 바이트는 S3로 직접</h1>
+    <div class="diagram-container">
+<svg id="fig04-upload" viewBox="0 0 960 764" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig04-upload-title fig04-upload-desc">
+<title id="fig04-upload-title">악보 파일 업로드 시퀀스</title>
+<desc id="fig04-upload-desc">앱이 Java 업무 API에서 업로드 URL을 받아 파일 바이트를 S3에 직접 올리고, 파일 배열을 등록하면 Java가 S3 객체를 검증해 불변 최종 키로 복사한 뒤 ScoreFile 행·인식 작업·outbox 의도를 한 트랜잭션으로 기록하고 201을 돌려주는 흐름.</desc>
+<defs>
+  <marker id="fig04-upload-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+  <marker id="fig04-upload-arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+</defs>
+<rect width="960" height="764" fill="#f3f3f3"/>
+<line x1="120.5" y1="88" x2="120.5" y2="608" stroke="rgba(34,34,34,0.30)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="480.5" y1="88" x2="480.5" y2="608" stroke="rgba(34,34,34,0.30)" stroke-width="1" stroke-dasharray="3,3"/>
+<line x1="840.5" y1="88" x2="840.5" y2="608" stroke="rgba(34,34,34,0.30)" stroke-width="1" stroke-dasharray="3,3"/>
+<path d="M 124 148.5 L 475 148.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 476 212.5 L 125 212.5" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 124 280 L 836 280" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig04-upload-arrow-accent)"/>
+<path d="M 124 344.5 L 475 344.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 484 408.5 L 835 408.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 484 456.5 L 835 456.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 484 484.5 L 500 484.5 A 8 8 0 0 1 508 492.5 L 508 508.5 A 8 8 0 0 1 500 516.5 L 489 516.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<path d="M 476 584.5 L 125 584.5" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#fig04-upload-arrow)"/>
+<rect x="134" y="108" width="332" height="32" fill="#f3f3f3"/>
+<text x="300" y="123" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">① 업로드 URL 발급 요청 · 파일 목록·형식·크기</text>
+<text x="300" y="136" text-anchor="middle" fill="#6e6e6e" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">POST /score-versions/{versionId}/score-files/upload-urls</text>
+<rect x="206" y="168" width="188" height="36" fill="#f3f3f3"/>
+<text x="300" y="183" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">② uploadUrl · objectKey</text>
+<text x="300" y="199" text-anchor="middle" fill="#6e6e6e" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">uploads/{versionId}/{<tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">요청자</tspan><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">}/…</tspan></text>
+<rect x="194" y="236" width="212" height="36" fill="#f3f3f3"/>
+<text x="300" y="251" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">③ 파일 바이트 PUT · S3로 직접</text>
+<text x="300" y="267" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">Java를 거치지 않음</text>
+<rect x="168" y="304" width="264" height="32" fill="#f3f3f3"/>
+<text x="300" y="319" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">④ 파일 배열 등록 · objectKey 한 번에</text>
+<text x="300" y="332" text-anchor="middle" fill="#6e6e6e" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">POST /score-versions/{versionId}/score-files</text>
+<rect x="526" y="364" width="268" height="36" fill="#f3f3f3"/>
+<text x="660" y="379" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">⑤ 접두사·존재·형식·크기 검증</text>
+<text x="660" y="395" text-anchor="middle" fill="#6e6e6e" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">실패 시 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">400 UNKNOWN_UPLOAD · UPLOAD_MISMATCH</tspan></text>
+<rect x="528" y="428" width="264" height="20" fill="#f3f3f3"/>
+<text x="660" y="443" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">⑥ 불변 최종 키로 복사 · 업로드 키 삭제</text>
+<rect x="520" y="476" width="312" height="64" fill="#f3f3f3"/>
+<text x="528" y="491" text-anchor="start" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">⑦ 한 트랜잭션으로 기록</text>
+<text x="528" y="507" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">ScoreFile 행 · <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">RECOGNITION</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> 작업 · outbox 의도</tspan></text>
+<text x="528" y="523" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">버전당 1회 · 이미 등록됐으면</text>
+<text x="528" y="536" text-anchor="start" fill="#6e6e6e" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">409 FILES_ALREADY_REGISTERED</text>
+<rect x="202" y="556" width="196" height="20" fill="#f3f3f3"/>
+<text x="300" y="571" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">⑧ 201 · 인식 작업 자동 시작</text>
+<rect x="476" y="144" width="8" height="72" fill="#e6e6e6" stroke="#6b6b6b" stroke-width="0.8"/>
+<rect x="836" y="276" width="8" height="16" fill="#e6e6e6" stroke="#6b6b6b" stroke-width="0.8"/>
+<rect x="836" y="404" width="8" height="64" fill="#e6e6e6" stroke="#6b6b6b" stroke-width="0.8"/>
+<rect x="476" y="340" width="8" height="248" fill="#e6e6e6" stroke="#6b6b6b" stroke-width="0.8"/>
+<rect x="40" y="40" width="160" height="48" fill="#f3f3f3"/><rect x="40.5" y="40.5" width="159" height="47" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="120" y="69" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">앱</text>
+<rect x="392" y="40" width="176" height="48" fill="#f3f3f3"/><rect x="393" y="41" width="174" height="46" fill="#dedede" stroke="#454545" stroke-width="2"/><text x="480" y="69" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">Java 업무 API</text>
+<rect x="760" y="40" width="160" height="48" fill="#f3f3f3"/><rect x="760.5" y="40.5" width="159" height="47" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="840" y="69" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">S3</text>
+<path d="M 40 628.5 L 908 628.5 L 920.5 640 L 920.5 684.5 L 40.5 684.5 L 40.5 628.5 Z" fill="#ffffff" stroke="rgba(34,34,34,0.43)" stroke-width="1"/><path d="M 908 628.5 L 908 640.5 L 920.5 640.5" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/><text x="56" y="650" text-anchor="start" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">① 업로드 제한 · 운영 설정값의 초기값</text><text x="56" y="670" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">PDF 1개 ≤ 50 MB · 30쪽, 또는 이미지(JPEG·PNG·HEIC) ≤ 30장 · 장당 ≤ 15 MB · 혼합 불가</text>
+<line x1="40" y1="704.5" x2="920" y2="704.5" stroke="rgba(34,34,34,0.22)" stroke-width="1"/>
+<path d="M 40 724.5 L 71 724.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig04-upload-arrow)"/>
+<text x="84" y="729" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">요청</text>
+<path d="M 140 724.5 L 171 724.5" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#fig04-upload-arrow)"/>
+<text x="184" y="729" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">응답</text>
+<path d="M 240 724 L 272 724" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig04-upload-arrow-accent)"/>
+<text x="284" y="729" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">파일 바이트 경로</text>
+<rect x="400" y="714" width="8" height="20" fill="#e6e6e6" stroke="#6b6b6b" stroke-width="0.8"/>
+<text x="420" y="729" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">처리 중</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

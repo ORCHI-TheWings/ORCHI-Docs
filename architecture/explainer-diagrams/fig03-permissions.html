@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리 범위와 개인 결과 열람</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans+Mono:wght@400;500&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@400&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f3f3f3;
+      --color-ink:    #222222;
+      --color-muted:  #6b6b6b;
+      --color-accent: #454545;
+      --font-sans:    'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:    'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Tree · 권한 범위</p>
+    <h1>관리 범위와 개인 결과 열람</h1>
+    <div class="diagram-container">
+      <svg id="fig03-permissions" viewBox="0 0 960 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig03-permissions-title fig03-permissions-desc">
+        <title id="fig03-permissions-title">관리 범위와 개인 결과 열람</title>
+        <desc id="fig03-permissions-desc">지휘자의 canManage는 악단 트리 전체, 파트장의 canManage는 자기 파트 subtree()까지이며, 단원 A의 연습 결과는 단원 A 본인만 조회하고 바이올린 파트장과 지휘자는 조회할 수 없다.</desc>
+        <defs>
+          <marker id="fig03-permissions-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="fig03-permissions-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#222222"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="500" fill="#f3f3f3"/>
+        <rect x="40" y="40" width="600" height="304" fill="#f8f8f8" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="56" y="64" fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" xml:space="preserve">지휘자의 <tspan fill="#6e6e6e" font-size="11" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">canManage</tspan><tspan fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> · 악단 트리 전체</tspan></text>
+        <rect x="256" y="88" width="368" height="108" fill="#fcfcfc" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="272" y="108" fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" xml:space="preserve">파트장의 <tspan fill="#6e6e6e" font-size="11" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">canManage</tspan><tspan fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> · 첼로 </tspan><tspan fill="#6e6e6e" font-size="11" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">subtree()</tspan></text>
+        <rect x="256" y="220" width="368" height="108" fill="#fcfcfc" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="272" y="240" fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" xml:space="preserve">파트장의 <tspan fill="#6e6e6e" font-size="11" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">canManage</tspan><tspan fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> · 바이올린 </tspan><tspan fill="#6e6e6e" font-size="11" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">subtree()</tspan></text>
+        <path d="M216 218H240" fill="none" stroke="#6b6b6b" stroke-width="1"/>
+        <path d="M272 152H248Q240 152 240 160V276Q240 284 248 284H272" fill="none" stroke="#6b6b6b" stroke-width="1"/>
+        <path d="M432 152H480" fill="none" stroke="#6b6b6b" stroke-width="1"/>
+        <path d="M432 284H480" fill="none" stroke="#6b6b6b" stroke-width="1"/>
+        <path d="M608 284H752" fill="none" stroke="#222222" stroke-width="1" marker-end="url(#fig03-permissions-arrow-link)"/>
+        <path d="M352 308V360Q352 368 360 368H800Q808 368 808 360V332" fill="none" stroke="#222222" stroke-width="1" stroke-dasharray="2 3"/>
+        <path d="M140 246V392Q140 400 148 400H856Q864 400 864 392V332" fill="none" stroke="#222222" stroke-width="1" stroke-dasharray="2 3"/>
+        <path d="M798 332H818" fill="none" stroke="#222222" stroke-width="2"/>
+        <path d="M854 332H874" fill="none" stroke="#222222" stroke-width="2"/>
+        <rect x="652" y="262" width="88" height="16" fill="#f3f3f3"/><text x="696" y="274.3" fill="#6b6b6b" font-size="9" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle" xml:space="preserve">SELF<tspan fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> · 본인만</tspan></text>
+        <rect x="520" y="346" width="120" height="16" fill="#f3f3f3"/><text x="580" y="358.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">파트장도 조회 불가</text>
+        <rect x="520" y="406" width="120" height="16" fill="#f3f3f3"/><text x="580" y="418.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">지휘자도 조회 불가</text>
+        <g data-node-id="fig03-permissions-root"><rect x="64" y="190" width="152" height="56" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="140" y="214" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악단 · 지휘자</text><text x="140" y="234" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle" xml:space="preserve">최상위 <tspan fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">LEADER</tspan></text></g>
+        <g data-node-id="fig03-permissions-cello"><rect x="272" y="128" width="160" height="48" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="352" y="156" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">첼로 · 파트장</text></g>
+        <g data-node-id="fig03-permissions-violin"><rect x="272" y="260" width="160" height="48" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="352" y="288" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">바이올린 · 파트장</text></g>
+        <g data-node-id="fig03-permissions-member-b"><rect x="480" y="128" width="128" height="48" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="544" y="156" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">단원 B</text></g>
+        <g data-node-id="fig03-permissions-member-a"><rect x="480" y="260" width="128" height="48" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="544" y="288" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">단원 A</text></g>
+        <g data-node-id="fig03-permissions-results"><rect x="752" y="252" width="168" height="64" fill="#dedede" stroke="#454545" stroke-width="2"/><text x="836" y="280" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">A의 연습 결과</text><text x="836" y="300" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">세션·수행·피드백·리포트</text></g>
+        <text x="40" y="456" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" xml:space="preserve">canManage(target) = role == LEADER ∧ target ∈ <tspan fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">소속 그룹</tspan><tspan fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">.subtree()</tspan></text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>판정 상태가 정해지는 순서</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;
+      --color-ink:     #222222;
+      --color-muted:   #6b6b6b;
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* min-width == viewBox width keeps the type ramp; the wrapper scrolls on narrow screens. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCI · 실시간 판정 · FLOWCHART</p>
+    <h1>판정 상태가 정해지는 순서</h1>
+    <div class="diagram-container">
+      <svg id="fig10-judgment" viewBox="0 0 960 872" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig10-judgment-title fig10-judgment-desc">
+        <title id="fig10-judgment-title">판정 상태가 정해지는 순서 — 여섯 가지 결과</title>
+        <desc id="fig10-judgment-desc">예상 이벤트 하나가 평가 대상인지, 분석기가 지원하는 항목인지, 입력 품질과 위치 근거가 충분한지, 그 위치에 소리가 있는지, 관측값이 허용 오차 안인지를 차례로 묻고, 평가 대상 아님·미지원·판정 보류는 판정 안 함, 연주 누락·기준 밖은 틀림, 기준 내는 맞음으로 나누는 결정 흐름.</desc>
+        <defs>
+<marker id="fig10-judgment-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+<marker id="fig10-judgment-arrow-accent" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="872" fill="#f3f3f3"/>
+        <!-- outcome zones -->
+        <rect x="520.5" y="104.5" width="399" height="351" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+        <text x="536" y="124" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">판정 안 함<tspan fill="#6b6b6b"> · 틀림으로 세지 않음</tspan></text>
+        <rect x="520.5" y="476.5" width="399" height="215" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+        <text x="536" y="496" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">틀림<tspan fill="#6b6b6b"> · 이 둘만 오답으로 센다</tspan></text>
+        <rect x="520.5" y="728.5" width="399" height="103" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+        <text x="536" y="748" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">맞음<tspan fill="#6b6b6b"></tspan></text>
+        <!-- connectors -->
+        <path d="M300.5 96 V136" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M300.5 216 V248" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M300.5 328 V360" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M300.5 440 V500" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M300.5 580 V612" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M300.5 692 V784.5 A8 8 0 0 0 308.5 792.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M420 176.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M420 288.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M420 400.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M420 540.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <path d="M420 652.5 H560" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig10-judgment-arrow)"/>
+        <!-- branch labels -->
+        <rect x="264" y="224" width="28" height="16" fill="#f3f3f3"/>
+        <text x="284" y="236.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">예</text>
+        <rect x="264" y="336" width="28" height="16" fill="#f3f3f3"/>
+        <text x="284" y="348.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">예</text>
+        <rect x="264" y="462" width="28" height="16" fill="#f3f3f3"/>
+        <text x="284" y="474.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">예</text>
+        <rect x="264" y="588" width="28" height="16" fill="#f3f3f3"/>
+        <text x="284" y="600.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">예</text>
+        <rect x="264" y="734" width="28" height="16" fill="#f3f3f3"/>
+        <text x="284" y="746.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">예</text>
+        <rect x="432" y="152" width="52" height="16" fill="#f3f3f3"/>
+        <text x="458" y="164.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="432" y="264" width="52" height="16" fill="#f3f3f3"/>
+        <text x="458" y="276.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="432" y="376" width="52" height="16" fill="#f3f3f3"/>
+        <text x="458" y="388.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="432" y="516" width="52" height="16" fill="#f3f3f3"/>
+        <text x="458" y="528.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <rect x="432" y="628" width="52" height="16" fill="#f3f3f3"/>
+        <text x="458" y="640.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">아니오</text>
+        <text x="168" y="650" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">엄격도는</text>
+        <text x="168" y="668" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">허용 오차에만 적용</text>
+        <!-- start -->
+        <rect x="200.5" y="40.5" width="199" height="55" rx="20" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="65" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">예상 이벤트 하나</text>
+        <text x="300" y="84" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">음표·마디</text>
+        <!-- decisions -->
+        <polygon points="300,136.0 420.0,176 300,216.0 180.0,176" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="173" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">선택한 파트·구간·</text>
+        <text x="300" y="190" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">연주 순서의 요소인가?</text>
+        <polygon points="300,248.0 420.0,288 300,328.0 180.0,288" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="285" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">분석기가 지원하는</text>
+        <text x="300" y="302" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">항목인가?</text>
+        <polygon points="300,360.0 420.0,400 300,440.0 180.0,400" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="397" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">입력 품질·위치 근거가</text>
+        <text x="300" y="414" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">충분한가?</text>
+        <polygon points="300,500.0 420.0,540 300,580.0 180.0,540" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="537" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">그 위치에</text>
+        <text x="300" y="554" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">소리가 있는가?</text>
+        <polygon points="300,612.0 420.0,652 300,692.0 180.0,652" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="300" y="649" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">관측값이</text>
+        <text x="300" y="666" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">허용 오차 안인가?</text>
+        <!-- outcomes -->
+        <rect x="560.5" y="140.5" width="319" height="71" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="720" y="166" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">평가 대상 아님</text>
+        <text x="720" y="182" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">NOT_EVALUATED</text>
+        <text x="720" y="201" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">다른 악기 큐 · 준비 박 · 삭제 마디</text>
+        <rect x="560.5" y="260.5" width="319" height="55" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="720" y="287" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">미지원</text>
+        <text x="720" y="303" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">UNSUPPORTED</text>
+        <rect x="560.5" y="356.5" width="319" height="87" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="720" y="382" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">판정 보류</text>
+        <text x="720" y="398" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">DEFERRED</text>
+        <text x="720" y="417" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">잡음 · 위치 불확실, 엄격도와 무관</text>
+        <text x="720" y="433" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">회차 저장 때까지 결과가 없어도 보류</text>
+        <rect x="561" y="513" width="318" height="54" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text x="720" y="539" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">연주 누락</text>
+        <text x="720" y="555" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">MISSED</text>
+        <rect x="561" y="625" width="318" height="54" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text x="720" y="651" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">기준 밖</text>
+        <text x="720" y="667" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">OUT_OF_RANGE</text>
+        <rect x="560.5" y="764.5" width="319" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="720" y="791" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">기준 내</text>
+        <text x="720" y="807" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">WITHIN</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

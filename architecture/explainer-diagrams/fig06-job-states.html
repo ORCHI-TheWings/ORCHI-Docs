@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>작업 상태 전이</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;
+      --color-ink:     #222222;
+      --color-muted:   #6b6b6b;
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* min-width == viewBox width keeps the type ramp; the wrapper scrolls on narrow screens. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCI · 비동기 작업 · STATE MACHINE</p>
+    <h1>작업 상태 전이</h1>
+    <div class="diagram-container">
+      <svg id="fig06-job-states" viewBox="0 0 960 492" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig06-job-states-title fig06-job-states-desc">
+        <title id="fig06-job-states-title">작업 상태 전이 — 대기·실행·성공·실패</title>
+        <desc id="fig06-job-states-desc">처리 작업이 submit으로 대기 상태가 된 뒤 워커 수신으로 실행되고, 결과 메시지로 성공하거나, 전송·실행 실패면 attempt 3회 미만일 때 지수 백오프 후 대기로 돌아가며, 3회 소진이나 입력의 결정적 실패면 실패로 끝나는 상태 기계.</desc>
+        <defs>
+<marker id="fig06-job-states-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+<marker id="fig06-job-states-arrow-accent" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="492" fill="#f3f3f3"/>
+        <!-- transitions -->
+        <path d="M58 176.5 H248" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M388 176.5 H508" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M648 176.5 H780" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M536 144 V120 A8 8 0 0 0 528 112 H368 A8 8 0 0 0 360 120 V144" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig06-job-states-arrow-accent)"/>
+        <path d="M556.5 208 V336" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M600.5 208 V336" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M850.5 208 V248" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <path d="M648 368.5 H692" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig06-job-states-arrow)"/>
+        <!-- transition labels -->
+        <rect x="92" y="120" width="124" height="48" fill="#f3f3f3"/>
+        <text x="154" y="132.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle"><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">submit</tspan></text>
+        <text x="154" y="148.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">작업 행 + outbox</text>
+        <text x="154" y="164.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">한 트랜잭션</text>
+        <rect x="412" y="152" width="72" height="16" fill="#f3f3f3"/>
+        <text x="448" y="164.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">워커 수신</text>
+        <rect x="656" y="136" width="116" height="32" fill="#f3f3f3"/>
+        <text x="714" y="148.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">결과 메시지 적용</text>
+        <text x="714" y="164.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle"><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">job_id</tspan> 기준 1회</text>
+        <rect x="316" y="56" width="264" height="48" fill="#f3f3f3"/>
+        <text x="448" y="68.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">전송·실행 실패 → 재시도</text>
+        <text x="448" y="84.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">워커 미응답 · 시간 한도 T 초과 · 크래시</text>
+        <text x="448" y="100.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle"><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">attempt &lt; 3</tspan> · 지수 백오프</text>
+        <rect x="456" y="264" width="92" height="32" fill="#f3f3f3"/>
+        <text x="540" y="276.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">3회 소진</text>
+        <text x="540" y="292.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end"><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">+ error_code</tspan></text>
+        <rect x="608" y="256" width="208" height="48" fill="#f3f3f3"/>
+        <text x="616" y="268.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">결정적 실패 · 즉시</text>
+        <text x="616" y="284.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">읽을 수 없는 PDF · 미지원 형식</text>
+        <text x="616" y="300.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">재시도 없음</text>
+        <!-- callouts -->
+        <path d="M620 92 Q 572 104 538 130" fill="none" stroke="rgba(34,34,34,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="536" cy="132" r="2" fill="#222222"/>
+        <text x="624" y="72" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif" text-anchor="start">상태는 워커 메시지로만 바뀐다</text>
+        <text x="624" y="92" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif" text-anchor="start">T 초기값 = 유형별 실측 P95</text>
+        <path d="M600 432 Q 588 420 586 404" fill="none" stroke="rgba(34,34,34,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="586" cy="403" r="2" fill="#222222"/>
+        <text x="604" y="448" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif" text-anchor="start">FAILED 행이 DLQ 역할 — 재처리는 새 job</text>
+        <!-- states -->
+        <circle cx="52" cy="176.5" r="6" fill="#222222"/>
+        <rect x="248.5" y="144.5" width="139" height="63" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="318" y="173" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">대기</text>
+        <text x="318" y="191" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">QUEUED</text>
+        <rect x="508.5" y="144.5" width="139" height="63" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="578" y="173" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">실행</text>
+        <text x="578" y="191" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">RUNNING</text>
+        <rect x="780.5" y="144.5" width="139" height="63" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="850" y="173" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">성공</text>
+        <text x="850" y="191" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">SUCCEEDED</text>
+        <rect x="509" y="337" width="138" height="62" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text x="578" y="365" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">실패</text>
+        <text x="578" y="383" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">FAILED</text>
+        <circle cx="850.5" cy="256.5" r="8" fill="#f3f3f3" stroke="#222222" stroke-width="1"/><circle cx="850.5" cy="256.5" r="5" fill="#222222"/>
+        <circle cx="700.5" cy="368.5" r="8" fill="#f3f3f3" stroke="#222222" stroke-width="1"/><circle cx="700.5" cy="368.5" r="5" fill="#222222"/>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

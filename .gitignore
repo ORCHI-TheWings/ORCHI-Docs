@@ -1,1 +1,8 @@
 node_modules/
+
+# 파트 전용 문서: 각 파트 저장소의 docs/ 클론에만 두고 동기화하지 않음
+/frontend/
+/backend/
+/ai/
+
+.DS_Store

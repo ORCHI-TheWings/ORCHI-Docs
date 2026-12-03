@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>작업 요청과 결과 적용 (outbox · job_id)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans+Mono:wght@400;500&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@400&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f3f3f3;
+      --color-ink:    #222222;
+      --color-muted:  #6b6b6b;
+      --color-accent: #454545;
+      --font-sans:    'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:    'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · 비동기 작업</p>
+    <h1>작업 요청과 결과 적용 (outbox · job_id)</h1>
+    <div class="diagram-container">
+      <svg id="fig05-job-outbox" viewBox="0 0 960 644" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig05-job-outbox-title fig05-job-outbox-desc">
+        <title id="fig05-job-outbox-title">작업 요청과 결과 적용 (outbox · job_id)</title>
+        <desc id="fig05-job-outbox-desc">트랜잭션 1에서 ProcessingJob 행(status = QUEUED)과 outbox 발행 의도를 같은 커밋에 기록하고, 커밋 후 릴레이가 SQS로 작업 메시지를 발행하면 Python 워커가 S3 원본으로 산출물을 만들어 결과 메시지를 SQS로 돌려주며, 트랜잭션 2에서 job_id를 확인해 처음 받은 결과만 산출물 적용과 상태 전이를 함께 기록하고, 앱은 GET /processing-jobs/{jobId}로 상태를 폴링한다.</desc>
+        <defs>
+          <marker id="fig05-job-outbox-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="fig05-job-outbox-arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+          <marker id="fig05-job-outbox-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#222222"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="644" fill="#f3f3f3"/>
+        <line x1="40" y1="40" x2="920" y2="40" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <line x1="40" y1="112" x2="920" y2="112" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <line x1="40" y1="352" x2="920" y2="352" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <line x1="40" y1="448" x2="920" y2="448" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <line x1="40" y1="544" x2="920" y2="544" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <line x1="128" y1="40" x2="128" y2="544" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/>
+        <text x="48" y="80.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">앱</text>
+        <text x="48" y="228.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">Java</text>
+        <text x="48" y="244.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">업무 API</text>
+        <text x="48" y="404.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">SQS</text>
+        <text x="48" y="492.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">Python</text>
+        <text x="48" y="508.0" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">워커</text>
+        <rect x="144" y="128" width="200" height="208" fill="#f8f8f8" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="156" y="148" fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">트랜잭션 1</text>
+        <text x="156" y="163" fill="#6e6e6e" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">JobService.submit</text>
+        <rect x="720" y="128" width="200" height="208" fill="#f8f8f8" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="732" y="148" fill="#6e6e6e" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">트랜잭션 2</text>
+        <text x="732" y="163" fill="#6e6e6e" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">JobResultHandler</text>
+        <path d="M520 76H312Q304 76 304 84V176" fill="none" stroke="#222222" stroke-width="1" marker-end="url(#fig05-job-outbox-arrow-link)"/>
+        <path d="M328 292H388" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig05-job-outbox-arrow)"/>
+        <path d="M448 320V376" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow)"/>
+        <path d="M508 400H612Q620 400 620 408V464" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow)"/>
+        <path d="M684 496H812Q820 496 820 488V424" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow)"/>
+        <path d="M820 376V320" fill="none" stroke="#454545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow-accent)"/>
+        <path d="M820 264V232" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig05-job-outbox-arrow)"/>
+        <rect x="324" y="54" width="168" height="16" fill="#f3f3f3"/><text x="408" y="65.2" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">GET /processing-jobs/{jobId}</text>
+        <rect x="456" y="334" width="84" height="16" fill="#f3f3f3"/><text x="498.0" y="346.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">커밋 후 발행</text>
+        <rect x="828" y="240" width="56" height="16" fill="#f8f8f8"/><text x="856.0" y="252.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">처음이면</text>
+        <path d="M508 292H524" fill="none" stroke="#6e6e6e" stroke-width="1" stroke-dasharray="4 3"/>
+        <circle cx="508" cy="292" r="2" fill="#222222"/>
+        <text x="532" y="276" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif">DB 기록과 SQS 전송은</text>
+        <text x="532" y="296" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif">한 트랜잭션이 아니다 —</text>
+        <text x="532" y="316" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif">릴레이가 그 사이를 잇는다</text>
+        <g data-node-id="fig05-job-outbox-app"><rect x="520" y="52" width="96" height="48" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="568" y="80" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">앱</text></g>
+        <g data-node-id="fig05-job-outbox-job-row"><rect x="160" y="176" width="168" height="56" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="244" y="200" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">ProcessingJob 행</text><text x="244" y="220" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">status = QUEUED</text></g>
+        <g data-node-id="fig05-job-outbox-outbox"><rect x="160" y="264" width="168" height="56" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="244" y="288" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">outbox 발행 의도</text><text x="244" y="308" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">같은 커밋에 기록</text></g>
+        <g data-node-id="fig05-job-outbox-relay"><rect x="388" y="264" width="120" height="56" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="448" y="288" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">outbox 릴레이</text><text x="448" y="308" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">커밋된 의도 읽음</text></g>
+        <g data-node-id="fig05-job-outbox-job-msg"><rect x="388" y="376" width="120" height="48" fill="#f3f3f3"/><rect x="388" y="376" width="120" height="48" fill="rgba(34,34,34,0.03)" stroke="rgba(34,34,34,0.55)" stroke-width="1"/><text x="448" y="404" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">작업 메시지</text></g>
+        <g data-node-id="fig05-job-outbox-worker"><rect x="556" y="464" width="128" height="64" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="620" y="492" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Python 워커</text><text x="620" y="512" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">S3 원본 → 산출물</text></g>
+        <g data-node-id="fig05-job-outbox-result-msg"><rect x="740" y="376" width="160" height="48" fill="#f3f3f3"/><rect x="740" y="376" width="160" height="48" fill="rgba(34,34,34,0.03)" stroke="rgba(34,34,34,0.55)" stroke-width="1"/><text x="820" y="404" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">결과 메시지</text></g>
+        <g data-node-id="fig05-job-outbox-apply"><rect x="736" y="176" width="168" height="56" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="820" y="200" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">산출물 적용 + 상태 전이</text><text x="820" y="220" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">SUCCEEDED · FAILED</text></g>
+        <g data-node-id="fig05-job-outbox-check"><rect x="736" y="264" width="168" height="56" fill="#dedede" stroke="#454545" stroke-width="2"/><text x="820" y="288" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle" xml:space="preserve">job_id<tspan fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 확인</tspan></text><text x="820" y="308" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">이미 적용됐으면 무시</text></g>
+        <line x1="40" y1="580" x2="920" y2="580" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/><path d="M40 608H80" fill="none" stroke="#222222" stroke-width="1" marker-end="url(#fig05-job-outbox-arrow-link)"/><text x="92" y="612" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">HTTP 요청</text><path d="M184 608H224" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig05-job-outbox-arrow)"/><text x="236" y="612" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">앱 안 처리</text><path d="M328 608H368" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow)"/><text x="380" y="612" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">큐 메시지</text><path d="M464 608H504" fill="none" stroke="#454545" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#fig05-job-outbox-arrow-accent)"/><text x="516" y="612" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" xml:space="preserve">결과는 <tspan fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">job_id</tspan><tspan fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">당 한 번만 적용</tspan></text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>악보 복원 · 인식 파이프라인 — ORCI 설명 페이지 Fig. 7</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;   /* paper */
+      --color-ink:     #222222;   /* ink */
+      --color-muted:   #6b6b6b;   /* muted */
+      --color-accent:  #454545;   /* accent */
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif:    'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet. Must come after the
+       svg rule above. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCI / Explainer · Fig 7</p>
+    <h1>악보 복원 · 인식 파이프라인</h1>
+
+    <div class="diagram-container">
+      <svg id="fig07-omr" viewBox="0 0 960 464" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig07-omr-title fig07-omr-desc">
+        <title id="fig07-omr-title">악보 복원 · 인식 파이프라인</title>
+        <desc id="fig07-omr-desc">RECOGNITION 작업으로 EC2의 Python 워커가 SQS 작업 메시지와 S3 원본 img를 받아 복원 모델(Real-ESRGAN 흐림 개선과 바이레터럴 필터)로 개선된 img를 만들고, OMR로 기호를 인식하고 음계·박자를 해석해 MusicXML을 내보내면, 결과 메시지를 받은 Java의 JobResultHandler(B′)가 마디·요소를 stable_key로 적재하고 앱이 이를 조회해 메타 정보와 악보·음원 offset을 기입한 악보를 렌더한다.</desc>
+        <defs>
+          <marker id="fig07-omr-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="fig07-omr-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#454545"/></marker>
+          <marker id="fig07-omr-arrow-open" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polyline points="1 1, 7 4, 1 7" fill="none" stroke="#6b6b6b" stroke-width="1"/></marker>
+        </defs>
+
+        <rect x="0" y="0" width="960" height="464" fill="#f3f3f3"/>
+
+        <!-- Worker zone: dashed hairline, white at 45%, label carries the meaning -->
+        <rect x="40.5" y="40.5" width="879" height="223" fill="#ffffff" fill-opacity="0.45" stroke="#222222" stroke-opacity="0.43" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="56" y="68" fill="#222222"><tspan fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">Python 워커</tspan><tspan dx="8" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">EC2</tspan></text>
+        <text x="904" y="68" fill="#6b6b6b" text-anchor="end"><tspan fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">RECOGNITION</tspan><tspan fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 작업으로 실행</tspan></text>
+
+        <!-- Arrows first (behind nodes). Data lane rail y=96.5; process rail y=184.5 -->
+        <line x1="296" y1="96.5" x2="512" y2="96.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig07-omr-arrow)"/>
+        <line x1="584" y1="96.5" x2="682" y2="96.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig07-omr-arrow)"/>
+        <line x1="88" y1="184.5" x2="184" y2="184.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig07-omr-arrow)"/>
+        <line x1="384" y1="184.5" x2="448" y2="184.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig07-omr-arrow)"/>
+        <!-- Headline hop: the recognition result leaves the worker as MusicXML (Res) -->
+        <line x1="648" y1="184" x2="703" y2="184" stroke="#454545" stroke-width="2" marker-end="url(#fig07-omr-arrow-accent)"/>
+        <!-- Async result message: dashed, open head -->
+        <line x1="712.5" y1="192" x2="712.5" y2="312" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig07-omr-arrow-open)"/>
+        <rect x="720" y="276" width="72" height="16" fill="#f3f3f3"/>
+        <text x="756" y="288" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">결과 메시지</text>
+        <!-- Java to app: the app looks the rows up -->
+        <line x1="612" y1="368.5" x2="544" y2="368.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig07-omr-arrow)"/>
+        <rect x="560" y="344" width="36" height="16" fill="#f3f3f3"/>
+        <text x="578" y="356" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">조회</text>
+
+        <!-- Data lane (type E): each item sits over the step that takes it in -->
+        <text x="264" y="100" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">데이터:</text>
+        <text x="284" y="100" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">img</text>
+        <text x="548" y="100" fill="#6b6b6b" text-anchor="middle"><tspan fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">개선된 </tspan><tspan fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">img</tspan></text>
+        <text x="712" y="100" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">MusicXML</text>
+
+        <!-- Start node (UML initial node) with its Req label (G) and payload notes (C/F) -->
+        <text x="68" y="188" fill="#222222" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="end">Req</text>
+        <circle cx="80" cy="184" r="7" fill="#222222"/>
+        <text x="48" y="220" fill="#6b6b6b"><tspan fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">SQS</tspan><tspan fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 작업 메시지</tspan></text>
+        <text x="48" y="238" fill="#6b6b6b"><tspan fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">S3</tspan><tspan fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 원본 </tspan><tspan fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">img</tspan></text>
+
+        <!-- STEP 1: 복원 모델 (backend): D, A, B, C + B -->
+        <rect x="184.5" y="128.5" width="199" height="111" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="284" y="146" fill="#6b6b6b" font-size="10" font-weight="500" letter-spacing="1.2" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">STEP 1</text>
+        <text x="284" y="168" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">복원 모델</text>
+        <text x="284" y="188" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">화질 개선</text>
+        <text x="284" y="210" fill="#222222" text-anchor="middle"><tspan fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">Real-ESRGAN</tspan><tspan fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 흐림 개선</tspan></text>
+        <text x="284" y="226" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">+ 바이레터럴 필터</text>
+
+        <!-- STEP 2: 악보 인식·파싱 (focal): grey face, 2px outline on whole pixels; D and C take accent -->
+        <rect x="449" y="129" width="198" height="110" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text x="548" y="146" fill="#454545" font-size="10" font-weight="500" letter-spacing="1.2" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">STEP 2</text>
+        <text x="548" y="168" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악보 인식·파싱</text>
+        <text x="548" y="188" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">OMR</text>
+        <text x="548" y="210" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">기호 인식</text>
+        <text x="548" y="226" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">+ 음계·박자 해석</text>
+
+        <!-- End node (UML activity final node) with its Res label (G) -->
+        <circle cx="712" cy="184" r="8" fill="#f3f3f3" stroke="#222222" stroke-width="1.5"/>
+        <circle cx="712" cy="184" r="4" fill="#222222"/>
+        <text x="728" y="188" fill="#222222" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">Res</text>
+
+        <!-- Java: result handler loads measures and elements -->
+        <rect x="612.5" y="312.5" width="199" height="111" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="712" y="342" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">Java · 결과 적재</text>
+        <text x="712" y="362" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">JobResultHandler · B′</text>
+        <text x="712" y="386" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">마디·요소 적재</text>
+        <text x="712" y="404" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">stable_key</text>
+
+        <!-- App: renders the score -->
+        <rect x="344.5" y="312.5" width="199" height="111" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="444" y="350" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">앱 · 악보 렌더</text>
+        <text x="444" y="376" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">메타 정보 기입</text>
+        <text x="444" y="396" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악보와 음원 offset 기입</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
