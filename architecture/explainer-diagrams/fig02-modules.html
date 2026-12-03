@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java 업무 API 안의 다섯 패키지</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans+Mono:wght@400;500&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@400&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f3f3f3;
+      --color-ink:    #222222;
+      --color-muted:  #6b6b6b;
+      --color-accent: #454545;
+      --font-sans:    'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:    'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · 업무 서버</p>
+    <h1>Java 업무 API 안의 다섯 패키지</h1>
+    <div class="diagram-container">
+      <svg id="fig02-modules" viewBox="0 0 960 636" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig02-modules-title fig02-modules-desc">
+        <title id="fig02-modules-title">Java 업무 API 안의 다섯 패키지</title>
+        <desc id="fig02-modules-desc">Spring Boot 모듈형 단일 앱 안에 A 계정·조직, B 악보·파트·버전, B′ 마디·요소·필기·반주, C 연습·분석·결과, D 작업 패키지와 모든 보호 요청에 적용되는 인증·권한 검사가 있고, B와 B′는 D의 JobResultHandler를 구현하며 D만 외부 SQS와 작업·결과 메시지를 주고받는다.</desc>
+        <defs>
+          <marker id="fig02-modules-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="fig02-modules-realize" markerWidth="11" markerHeight="9" refX="10" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#f3f3f3" stroke="#6b6b6b" stroke-width="1"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="636" fill="#f3f3f3"/>
+        <rect x="40" y="40" width="736" height="496" fill="#f8f8f8" stroke="rgba(34,34,34,0.43)" stroke-width="1" stroke-dasharray="5 4"/>
+        <text x="56" y="68" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">Java 업무 API · Spring Boot 모듈형 단일 앱 (배포 1개)</text>
+        <path d="M312 156H224" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig02-modules-arrow)"/>
+        <path d="M420 296V216" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig02-modules-arrow)"/>
+        <path d="M184 296V264Q184 256 192 256H356Q364 256 364 248V216" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig02-modules-arrow)"/>
+        <path d="M224 356H312" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig02-modules-arrow)"/>
+        <path d="M472 156H592" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-realize)"/>
+        <path d="M472 356H592" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-realize)"/>
+        <path d="M752 240H840" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-arrow)"/>
+        <path d="M840 272H752" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-arrow)"/>
+        <rect x="236" y="134" width="64" height="16" fill="#f8f8f8"/><text x="268.0" y="146.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">소유 그룹</text>
+        <rect x="428" y="248" width="64" height="16" fill="#f8f8f8"/><text x="460.0" y="260.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">버전·파트</text>
+        <rect x="210" y="234" width="128" height="16" fill="#f8f8f8"/><text x="274" y="246.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">세션이 쓴 버전·파트</text>
+        <rect x="230" y="334" width="76" height="16" fill="#f8f8f8"/><text x="268.0" y="346.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">피드백 위치</text>
+        <rect x="496" y="134" width="72" height="16" fill="#f8f8f8"/><text x="532.0" y="146.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle" xml:space="preserve">구현 · <tspan fill="#6b6b6b" font-size="9" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">PDF</tspan></text>
+        <rect x="476" y="334" width="112" height="16" fill="#f8f8f8"/><text x="532.0" y="346.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">구현 · 인식·반주</text>
+        <rect x="792" y="218" width="32" height="16" fill="#f3f3f3"/><text x="808" y="230.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">발행</text>
+        <rect x="792" y="278" width="32" height="16" fill="#f3f3f3"/><text x="808" y="290.3" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">결과</text>
+        <g data-node-id="fig02-modules-a"><rect x="64" y="96" width="160" height="120" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="144" y="124" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">A 계정·조직</text><text x="144" y="148" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">User · RefreshToken</text><text x="144" y="164" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">PartGroup · Membership</text><text x="144" y="180" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">Announcement</text></g>
+        <g data-node-id="fig02-modules-b"><rect x="312" y="96" width="160" height="120" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="392" y="124" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">B 악보·파트·버전</text><text x="392" y="148" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">Score · ScorePart</text><text x="392" y="164" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">Instrument</text><text x="392" y="180" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">ScoreVersion · ScoreFile</text></g>
+        <g data-node-id="fig02-modules-c"><rect x="64" y="296" width="160" height="120" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="144" y="324" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">C 연습·분석·결과</text><text x="144" y="348" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">PracticeSession</text><text x="144" y="364" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">PracticeRun</text><text x="144" y="380" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">ComprehensiveFeedback</text><text x="144" y="396" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">PracticeReport</text></g>
+        <g data-node-id="fig02-modules-bp"><rect x="312" y="296" width="160" height="120" fill="#ffffff" stroke="#222222" stroke-width="1"/><text x="392" y="324" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">B′ 마디·요소·필기·반주</text><text x="392" y="348" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">Measure · MusicElement</text><text x="392" y="364" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">Annotation</text><text x="392" y="380" fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">AccompanimentPart</text></g>
+        <g data-node-id="fig02-modules-d"><rect x="592" y="96" width="160" height="320" fill="#dedede" stroke="#454545" stroke-width="2"/><text x="672" y="228" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">D 작업</text><text x="672" y="252" fill="#222222" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">ProcessingJob</text><text x="672" y="268" fill="#222222" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">JobService</text><text x="672" y="284" fill="#222222" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">«JobResultHandler»</text></g>
+        <g data-node-id="fig02-modules-auth"><rect x="64" y="448" width="688" height="64" fill="#f8f8f8"/><rect x="64" y="448" width="688" height="64" fill="rgba(69,69,69,0.05)" stroke="#454545" stroke-width="1" stroke-dasharray="4 4"/><text x="88" y="485" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">인증·권한 검사</text><text x="240" y="474" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">모든 보호 요청에 적용</text><text x="496" y="474" fill="#454545" font-size="11" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" xml:space="preserve">JWT access + refresh<tspan fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 교체</tspan></text><text x="240" y="496" fill="#454545" font-size="11" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">canManage(target)</text><text x="496" y="496" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">개인 결과는 본인만</text></g>
+        <g data-node-id="fig02-modules-sqs"><rect x="840" y="208" width="80" height="96" fill="#f3f3f3"/><rect x="840" y="208" width="80" height="96" fill="rgba(34,34,34,0.03)" stroke="rgba(34,34,34,0.55)" stroke-width="1"/><text x="880" y="252" fill="#222222" font-size="12" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">SQS</text><text x="880" y="274" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">외부 큐</text></g>
+        <line x1="40" y1="572" x2="920" y2="572" stroke="rgba(34,34,34,0.22)" stroke-width="0.8"/><path d="M40 600H80" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig02-modules-arrow)"/><text x="92" y="604" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">데이터 참조</text><path d="M200 600H240" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-realize)"/><text x="252" y="604" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" xml:space="preserve">구현 · <tspan fill="#6b6b6b" font-size="9" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">JobResultHandler</tspan></text><path d="M408 600H448" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#fig02-modules-arrow)"/><text x="460" y="604" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">비동기 메시지</text><rect x="568" y="594" width="16" height="12" fill="#dedede" stroke="#454545" stroke-width="2"/><text x="596" y="604" fill="#6b6b6b" font-size="11" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">작업 계약을 가진 패키지</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

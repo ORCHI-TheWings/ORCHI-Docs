@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>악보 버전의 준비 상태</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;
+      --color-ink:     #222222;
+      --color-muted:   #6b6b6b;
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+    }
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* min-width == viewBox width keeps the type ramp; the wrapper scrolls on narrow screens. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCI · 악보 인식 · STATE MACHINE</p>
+    <h1>악보 버전의 준비 상태</h1>
+    <div class="diagram-container">
+      <svg id="fig08-readiness" viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig08-readiness-title fig08-readiness-desc">
+        <title id="fig08-readiness-title">악보 버전의 준비 상태 — 인식 중·확인 필요·연습 준비 완료</title>
+        <desc id="fig08-readiness-desc">준비 상태는 저장 필드가 아니라 최신 RECOGNITION 작업 상태와 불확실 요소 수로 계산하는 조회 모델로, 인식 중에서 인식 성공 시 불확실 요소가 있으면 확인 필요, 없으면 연습 준비 완료가 되고, 확인 필요는 정정으로 불확실 요소가 0이 되면 연습 준비 완료가 된다.</desc>
+        <defs>
+<marker id="fig08-readiness-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+<marker id="fig08-readiness-arrow-accent" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="480" fill="#f3f3f3"/>
+        <!-- zone: derived readiness view -->
+        <rect x="40.5" y="40.5" width="879" height="279" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+        <text x="56" y="64" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">준비 상태 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">readiness</tspan> · 조회 모델, 저장 필드 아님</text>
+        <text x="56" y="84" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">= 최신 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">RECOGNITION</tspan> 작업 상태 + 불확실 요소 수</text>
+        <!-- transitions -->
+        <path d="M78 208.5 H160" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig08-readiness-arrow)"/>
+        <path d="M320 208.5 H448" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig08-readiness-arrow)"/>
+        <path d="M608 208 H736" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig08-readiness-arrow-accent)"/>
+        <path d="M240.5 252 V288.5 A8 8 0 0 0 248.5 296.5 H808.5 A8 8 0 0 0 816.5 288.5 V240" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig08-readiness-arrow)"/>
+        <!-- transition labels -->
+        <rect x="84" y="184" width="72" height="16" fill="#f3f3f3"/>
+        <text x="120" y="196.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">파일 등록</text>
+        <rect x="332" y="168" width="104" height="32" fill="#f3f3f3"/>
+        <text x="384" y="180.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">인식 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">SUCCEEDED</tspan></text>
+        <text x="384" y="196.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">불확실 &gt; 0</text>
+        <rect x="608" y="217" width="124" height="16" fill="#f3f3f3"/>
+        <text x="670" y="229.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">정정으로 불확실 0</text>
+        <rect x="440" y="272" width="176" height="16" fill="#f3f3f3"/>
+        <text x="528" y="284.5" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">인식 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">SUCCEEDED</tspan> · 불확실 0</text>
+        <!-- callout -->
+        <path d="M664 120 Q 680 160 672 204" fill="none" stroke="rgba(34,34,34,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="672" cy="205" r="2" fill="#222222"/>
+        <text x="656" y="104" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif" text-anchor="end">재인식은 없다.</text>
+        <text x="656" y="124" fill="#222222" font-size="14" font-style="italic" font-family="'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif" text-anchor="end">인식 오류는 정정으로만 고친다.</text>
+        <!-- states -->
+        <circle cx="72" cy="208.5" r="6" fill="#222222"/>
+        <rect x="160.5" y="164.5" width="159" height="87" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="240" y="190" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">인식 중</text>
+        <text x="240" y="207" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">RECOGNIZING</text>
+        <text x="240" y="226" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">작업 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">QUEUED · RUNNING</tspan></text>
+        <text x="240" y="242" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">요소 추가·정정·삭제 불가</text>
+        <rect x="448.5" y="176.5" width="159" height="63" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text x="528" y="205" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">확인 필요</text>
+        <text x="528" y="223" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">NEEDS_REVIEW</text>
+        <rect x="737" y="177" width="158" height="62" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text x="816" y="205" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">연습 준비 완료</text>
+        <text x="816" y="223" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">READY</text>
+        <rect x="736.5" y="56.5" width="159" height="79" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="816" y="82" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">읽기만 가능</text>
+        <text x="816" y="100" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">READ_ONLY</text>
+        <text x="816" y="120" fill="#454545" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">진입 조건 문서에 없음</text>
+        <!-- element-level statuses -->
+        <text x="40" y="364" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">요소별 인식 상태 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">recognitionStatus</tspan></text>
+        <path d="M168 396.5 H248" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig08-readiness-arrow)"/>
+        <path d="M168 428.5 H248" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig08-readiness-arrow)"/>
+        <rect x="188" y="404.5" width="40" height="16" fill="#f3f3f3"/>
+        <text x="208" y="417" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">정정</text>
+        <rect x="40.5" y="384.5" width="127" height="23" rx="2" fill="#ffffff" stroke="#6b6b6b" stroke-width="1"/>
+        <text x="104" y="400.5" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">인식됨 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">RECOGNIZED</tspan></text>
+        <rect x="40.5" y="416.5" width="127" height="23" rx="2" fill="#ffffff" stroke="#6b6b6b" stroke-width="1"/>
+        <text x="104" y="432.5" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">불확실 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">UNCERTAIN</tspan></text>
+        <rect x="248.5" y="384.5" width="111" height="55" rx="2" fill="#ffffff" stroke="#6b6b6b" stroke-width="1"/>
+        <text x="304" y="409" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">정정됨</text>
+        <text x="304" y="426" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">CORRECTED</text>
+        <rect x="392.5" y="384.5" width="135" height="55" rx="2" fill="#ffffff" stroke="#6b6b6b" stroke-width="1"/>
+        <text x="460" y="409" fill="#222222" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">사용자 추가 기호</text>
+        <text x="460" y="426" fill="#222222" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">USER_ADDED</text>
+        <text x="560" y="404" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start">불확실 요소 수 = <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">UNCERTAIN</tspan> 요소 수</text>
+        <text x="560" y="424" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="start"><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="10" font-weight="500">UNCERTAIN</tspan>은 인식 워커만 붙인다</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

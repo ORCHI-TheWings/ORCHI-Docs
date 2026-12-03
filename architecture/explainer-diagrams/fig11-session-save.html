@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>연습 세션: 서버는 시작·회차 끝·종료에만</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Sans+Mono:wght@400;500&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@400&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      background: #f3f3f3;
+      color: #222222;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: 'Noto Sans Mono', ui-monospace, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6b6b6b;
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      color: #222222;
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Swimlane · 연습 세션 저장</p>
+    <h1>연습 세션: 서버는 시작·회차 끝·종료에만</h1>
+    <div class="diagram-container">
+<svg id="fig11-session-save" viewBox="0 0 960 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fig11-session-save-title fig11-session-save-desc">
+<title id="fig11-session-save-title">연습 세션 저장 흐름</title>
+<desc id="fig11-session-save-desc">태블릿 앱이 회차 1부터 N까지 서버 호출 없이 실시간 루프를 돌고, 서버는 세션 시작, 회차가 끝날 때마다의 회차 저장, 종료 세 시점에만 요청을 받으며, 종료 때 인정 시간을 종료 시각과 시작 시각의 차로 계산하고 회차가 있으면 리포트를 만들어 돌려주는 흐름.</desc>
+<defs>
+  <marker id="fig11-session-save-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+  <marker id="fig11-session-save-arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#454545"/></marker>
+</defs>
+<rect width="960" height="580" fill="#f3f3f3"/>
+<rect x="40.5" y="40.5" width="879" height="287" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/><line x1="40" y1="156.5" x2="920" y2="156.5" stroke="rgba(34,34,34,0.43)" stroke-width="1"/><text x="52" y="62" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">태블릿 앱 · 실시간 루프</text><text x="52" y="178" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">Java · RDS</text>
+<path d="M 162.5 132 L 162.5 191" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig11-session-save-arrow)"/>
+<path d="M 384.5 132 L 384.5 191" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig11-session-save-arrow)"/>
+<path d="M 508.5 132 L 508.5 191" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig11-session-save-arrow)"/>
+<path d="M 632.5 132 L 632.5 191" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig11-session-save-arrow)"/>
+<path d="M 760 132 L 760 192" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig11-session-save-arrow-accent)"/>
+<path d="M 836.5 192 L 836.5 133" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#fig11-session-save-arrow)"/>
+<rect x="170" y="136" width="60" height="16" fill="#f3f3f3"/><text x="178" y="149" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">① 시작</text>
+<rect x="392" y="136" width="104" height="16" fill="#f3f3f3"/><text x="400" y="149" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">② 회차 끝마다</text>
+<rect x="516" y="136" width="28" height="16" fill="#f3f3f3"/><text x="524" y="149" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">②</text>
+<rect x="640" y="136" width="28" height="16" fill="#f3f3f3"/><text x="648" y="149" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">②</text>
+<rect x="692" y="136" width="60" height="16" fill="#f3f3f3"/><text x="700" y="149" text-anchor="start" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">③ 종료</text>
+<rect x="844" y="136" width="40" height="16" fill="#f3f3f3"/><text x="852" y="149" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="500">응답</text>
+<rect x="62" y="76" width="200" height="56" fill="#f3f3f3"/>
+<rect x="62.5" y="76.5" width="199" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="162" y="98" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">연습 시작</text>
+<text x="162" y="118" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">sessionId<tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> = 앱이 만든 </tspan><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">UUIDv7</tspan></text>
+<rect x="300" y="76" width="104" height="56" fill="#f3f3f3"/>
+<rect x="300.5" y="76.5" width="103" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="352" y="98" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">회차 1</text>
+<text x="352" y="118" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">서버 호출 없음</text>
+<rect x="424" y="76" width="104" height="56" fill="#f3f3f3"/>
+<rect x="424.5" y="76.5" width="103" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="476" y="98" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">회차 2</text>
+<text x="476" y="118" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">서버 호출 없음</text>
+<rect x="548" y="76" width="104" height="56" fill="#f3f3f3"/>
+<rect x="548.5" y="76.5" width="103" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="600" y="98" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">회차 N</text>
+<text x="600" y="118" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">서버 호출 없음</text>
+<rect x="694" y="76" width="200" height="56" fill="#f3f3f3"/>
+<rect x="694.5" y="76.5" width="199" height="55" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="794" y="100" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">연습 종료</text>
+<text x="794" y="117" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">ENDED | ABORTED</text>
+<rect x="48" y="192" width="228" height="112" fill="#f3f3f3"/>
+<rect x="48.5" y="192.5" width="227" height="111" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="162" y="224" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">세션 생성 · <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">IN_PROGRESS</tspan></text>
+<text x="162" y="241" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">POST /users/{userId}/practice-sessions</text>
+<text x="162" y="260" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">버전·파트·구간·BPM·판정·반주</text>
+<text x="162" y="280" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">설정 스냅샷 고정</text>
+<rect x="300" y="192" width="352" height="112" fill="#f3f3f3"/>
+<rect x="300.5" y="192.5" width="351" height="111" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+<text x="476" y="234" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">회차 저장 · 저장 후 불변</text>
+<text x="476" y="251" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">POST /practice-sessions/{sessionId}/practice-runs</text>
+<text x="476" y="270" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">PracticeRun + <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">comprehensiveFeedbacks</tspan></text>
+<rect x="676" y="192" width="236" height="112" fill="#f3f3f3"/>
+<rect x="677" y="193" width="234" height="110" fill="#dedede" stroke="#454545" stroke-width="2"/>
+<text x="794" y="214" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">세션 닫기</text>
+<text x="794" y="231" text-anchor="middle" fill="#222222" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">POST /practice-sessions/{sessionId}/end</text>
+<text x="794" y="250" text-anchor="middle" fill="#222222" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">credited_seconds<tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> 계산</tspan></text>
+<text x="794" y="270" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">회차 ≥ 1이면 PracticeReport 1건</text>
+<text x="794" y="290" text-anchor="middle" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">→ <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">{ session, report }</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> 반환</tspan></text>
+<text x="538" y="109" text-anchor="middle" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">⋯</text>
+<line x1="162.5" y1="336" x2="162.5" y2="376" stroke="#454545" stroke-width="1"/>
+<line x1="760.5" y1="336" x2="760.5" y2="376" stroke="#454545" stroke-width="1"/>
+<line x1="162" y1="368.5" x2="761" y2="368.5" stroke="#454545" stroke-width="1"/>
+<path d="M 162 368.5 L 170 365.5 L 170 371.5 Z" fill="#454545"/>
+<path d="M 761 368.5 L 753 365.5 L 753 371.5 Z" fill="#454545"/>
+<rect x="309" y="344" width="304" height="16" fill="#f3f3f3"/><text x="461" y="357" text-anchor="middle" fill="#222222" font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">credited_seconds = ended_at − started_at<tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> · 앱 시각</tspan></text>
+<path d="M 40.5 400.5 L 456 400.5 L 468.5 412 L 468.5 500.5 L 40.5 500.5 Z" fill="#ffffff" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+<path d="M 456 400.5 L 456 412.5 L 468.5 412.5" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+<text x="56" y="426" text-anchor="start" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">응답이 없으면 같은 요청을 다시 보냄</text>
+<text x="56" y="446" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">같은 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">sessionId</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> · </tspan><tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">runNumber</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> → 200 기존 결과</tspan></text>
+<text x="56" y="466" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">닫힌 세션의 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">end</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400"> → 처음 결과 그대로</tspan></text>
+<text x="56" y="486" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">본문이 다르면 409</text>
+<path d="M 492.5 400.5 L 908 400.5 L 920.5 412 L 920.5 500.5 L 492.5 500.5 Z" fill="#ffffff" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+<path d="M 908 400.5 L 908 412.5 L 920.5 412.5" fill="none" stroke="rgba(34,34,34,0.43)" stroke-width="1"/>
+<text x="508" y="426" text-anchor="start" fill="#222222" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="700">앱이 꺼지면</text>
+<text x="508" y="446" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">다음 실행 때 앱이 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">end(ABORTED)</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">를 보냄</tspan></text>
+<text x="508" y="466" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">서버도 시작 후 초기 12시간이 지나면 <tspan font-family="'Noto Sans Mono', ui-monospace, monospace" font-size="9" font-weight="400">ABORTED</tspan><tspan font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">로 닫음</tspan></text>
+<line x1="40" y1="520.5" x2="920" y2="520.5" stroke="rgba(34,34,34,0.22)" stroke-width="1"/>
+<path d="M 40 540.5 L 71 540.5" fill="none" stroke="#6b6b6b" stroke-width="1" marker-end="url(#fig11-session-save-arrow)"/>
+<text x="84" y="545" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">요청</text>
+<path d="M 140 540.5 L 171 540.5" fill="none" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#fig11-session-save-arrow)"/>
+<text x="184" y="545" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">응답</text>
+<path d="M 240 540 L 272 540" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#fig11-session-save-arrow-accent)"/>
+<text x="284" y="545" text-anchor="start" fill="#6b6b6b" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" font-size="12" font-weight="400">종료 요청 · 결과 확정</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

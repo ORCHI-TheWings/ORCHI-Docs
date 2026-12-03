@@ -31,4 +31,4 @@ CI에서 린터를 통과한 PR만 병합합니다. GitHub의 강제 적용 상�
 
 - BE: `checkstyle-suppressions.xml`에 팀이 합의한 예외만 둡니다. 현재는 테스트 코드의 Javadoc·메서드명 규칙만 제외합니다.
 - AI: mypy는 `strict` 모드이며, ML 라이브러리 타입 스텁이 없어 `ignore_missing_imports`를 사용합니다.
-- 규칙을 바꾸려면 PR로 설정 파일과 이 문서를 함께 수정하고, 큰 변경은 [ADR](adr/0000-template.md)로 남깁니다.
+- 규칙을 바꾸려면 PR로 설정 파일과 이 문서를 함께 수정하고, 큰 변경은 [ADR](../adr/0000-template.md)로 남깁니다.
