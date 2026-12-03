@@ -6,6 +6,7 @@ created: 2026-11-13
 updated: 2026-11-13
 notes: Mapped from figma-raw.md (read-only Figma MCP dump of node 26:11732, a lo-fi greyscale web-app wireframe with no variables or styles); accent #454545 with solid #dedede focal tint and 2px stroke, no hue, link = ink; Noto Sans KR 400/700 exact, Noto Sans Mono and Noto Serif KR are skill defaults; dark column derived (unverified)
 -->
+
 # Style Guide
 
 **The single source of truth for colors, typography, and tokens.** Every diagram draws from this — not from hex values inlined in other reference files. If you want to change the visual skin of Diagram Design, change this file.
@@ -22,19 +23,19 @@ To generate your own from a website URL, see `onboarding.md`.
 
 Every token is referred to by **semantic role**, not by its hex value. Type references (`type-*.md`) and SKILL.md say `accent`, not `#454545`.
 
-| Role | Purpose | Default (light) | Default (dark) |
-|---|---|---|---|
-| `paper` | Page background, default node fill | `#f3f3f3` (Figma sidebar `26:11747` / status chip `26:11775` bg; canvas eyeballed as the same grey) | `#222222` (derived: light `ink`, inverted) |
-| `paper-2` | Diagram container bg, secondary fill | `#ffffff` (Figma service frame `26:11746` / result card `26:11788` surface) | `#2f2f2f` (derived: paper @ 0.06 on `#222222`, raised like the light white surface) |
-| `ink` | Primary text, primary stroke | `#222222` (Figma primary text, `26:11772`) | `#f3f3f3` (light paper, inverted) |
-| `ink-strong` | High-contrast text on solid accent fills | `#ffffff` (Figma white; derived — the dark-grey accent needs light text) | `#222222` (derived: inverted) |
-| `muted` | Secondary text, default arrow stroke | `#6b6b6b` (Figma caption text, `26:11785`, `26:11791`) | `#aaaaaa` (derived: paper @ 0.65 on `#222222`) |
-| `soft` | Sublabels, boundary labels | `#6e6e6e` (derived: lightest grey ≥ 4.5:1 on paper; no Figma token) | `#a7a7a7` (derived: inverted) |
-| `rule` | Hairline borders | `rgba(34,34,34,0.22)` (= Figma `#c5c5c5` on paper; `26:11771`, `26:11867`) | `rgba(243,243,243,0.22)` |
-| `rule-solid` | Stronger borders, baselines | `rgba(34,34,34,0.43)` (= Figma `#999` on paper; outer frame border `26:11746`) | `rgba(243,243,243,0.43)` |
-| `accent` | Focal / 1–2 max per diagram | `#454545` (Figma judged-coverage fill `26:11813`; the file's only emphasis color) | `#d0d0d0` (derived: inverted) |
-| `accent-tint` | Fill for accent-bordered boxes | `#dedede` (solid; Figma active navigation item `26:11760`) | `#373737` (derived: inverted, solid) |
-| `link` | HTTP/API calls, external arrows | `#222222` (= `ink`; no second hue) | `#f3f3f3` |
+| Role          | Purpose                                  | Default (light)                                                                                     | Default (dark)                                                                      |
+| ------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `paper`       | Page background, default node fill       | `#f3f3f3` (Figma sidebar `26:11747` / status chip `26:11775` bg; canvas eyeballed as the same grey) | `#222222` (derived: light `ink`, inverted)                                          |
+| `paper-2`     | Diagram container bg, secondary fill     | `#ffffff` (Figma service frame `26:11746` / result card `26:11788` surface)                         | `#2f2f2f` (derived: paper @ 0.06 on `#222222`, raised like the light white surface) |
+| `ink`         | Primary text, primary stroke             | `#222222` (Figma primary text, `26:11772`)                                                          | `#f3f3f3` (light paper, inverted)                                                   |
+| `ink-strong`  | High-contrast text on solid accent fills | `#ffffff` (Figma white; derived — the dark-grey accent needs light text)                            | `#222222` (derived: inverted)                                                       |
+| `muted`       | Secondary text, default arrow stroke     | `#6b6b6b` (Figma caption text, `26:11785`, `26:11791`)                                              | `#aaaaaa` (derived: paper @ 0.65 on `#222222`)                                      |
+| `soft`        | Sublabels, boundary labels               | `#6e6e6e` (derived: lightest grey ≥ 4.5:1 on paper; no Figma token)                                 | `#a7a7a7` (derived: inverted)                                                       |
+| `rule`        | Hairline borders                         | `rgba(34,34,34,0.22)` (= Figma `#c5c5c5` on paper; `26:11771`, `26:11867`)                          | `rgba(243,243,243,0.22)`                                                            |
+| `rule-solid`  | Stronger borders, baselines              | `rgba(34,34,34,0.43)` (= Figma `#999` on paper; outer frame border `26:11746`)                      | `rgba(243,243,243,0.43)`                                                            |
+| `accent`      | Focal / 1–2 max per diagram              | `#454545` (Figma judged-coverage fill `26:11813`; the file's only emphasis color)                   | `#d0d0d0` (derived: inverted)                                                       |
+| `accent-tint` | Fill for accent-bordered boxes           | `#dedede` (solid; Figma active navigation item `26:11760`)                                          | `#373737` (derived: inverted, solid)                                                |
+| `link`        | HTTP/API calls, external arrows          | `#222222` (= `ink`; no second hue)                                                                  | `#f3f3f3`                                                                           |
 
 > **Brand palette source:** `figma-raw.md` § Colors in use, all raw values from `get_design_context` on node `26:11732`. `get_variable_defs` returned `{}` on `26:11732`, `26:11746` and `26:11788`, so no token names exist. Text `#222` (dominant) and `#6b6b6b` (captions); surfaces `white` (service frame, cards, buttons), `#f3f3f3` (sidebar, chips) and `#dedede` (active navigation tile); borders `#c5c5c5` (cards, chips, buttons, dividers) and `#999` (outer frame); emphasis `#454545` (judged portion of the coverage bar). Contrast on light paper: `ink` 14.34:1, `muted` 4.80:1, `accent` 8.64:1 (all AA). **No second hue exists**, so `link` arrows use solid `ink` and read as "external, not default" against `muted` default arrows by value alone. Figma's `#c5c5c5` and `#999` borders sit below 3:1 on paper (1.56:1, 2.57:1); they become `rule` / `rule-solid` for decorative hairlines only, and every node outline and arrow uses `ink`, `muted`, `soft`, `accent` or `ink @ 0.55` instead (see [Node type → treatment](#node-type--treatment)). `paper` is not pure white: the white Figma surface stays available as `paper-2` and as the `backend` node fill, which reproduces the source's white cards on a light-grey canvas. `soft`, `ink-strong`, the 0.22 / 0.43 rule opacities and the whole dark column are derived values, not Figma values; mark them 미검증 until a dark variant is actually rendered and reviewed. The SVG-asset fills (pending-coverage hatch `26:11814`, unsupported-coverage dotted box `26:11816`, navigation icons) were not returned as values and are not used. The file has no status colors (success, warning, error) and no gradients. Fonts: everything is Noto Sans KR Regular 400 / Bold 700 (exact on Google Fonts); the mono and serif voices are skill defaults, not Figma tokens (see [Typography](#typography)).
 
@@ -42,11 +43,11 @@ Every token is referred to by **semantic role**, not by its hex value. Type refe
 
 Every token must clear the threshold for each role it plays, against the background it actually sits on, in both skins. `scripts/verify-contrast.py` computes the WCAG 2.x ratio for every row above against the `paper` of its skin (`ink-strong` against the 0.85 `accent` fill it labels) and fails CI when one falls short.
 
-| Use | Minimum vs. its actual background |
-|---|---|
-| Regular text, including any `soft`, `link`, or `accent` used as text | 4.5:1 |
-| Large text (24px+, or 18.7px+ at weight 600+) | 3:1 |
-| Essential non-text marks: lines, arrows, borders, focus outlines, data points | 3:1 against the adjacent color |
+| Use                                                                                                       | Minimum vs. its actual background                 |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Regular text, including any `soft`, `link`, or `accent` used as text                                      | 4.5:1                                             |
+| Large text (24px+, or 18.7px+ at weight 600+)                                                             | 3:1                                               |
+| Essential non-text marks: lines, arrows, borders, focus outlines, data points                             | 3:1 against the adjacent color                    |
 | Decorative rules and translucent tints (`rule`, `rule-solid`, `paper-2`, `accent-tint`, fills at opacity) | No minimum, but never the only carrier of meaning |
 
 - **A token used in several roles must pass each one.** `accent` is a stroke in one place and a label in another, so it is held to 4.5:1, not the 3:1 its strokes alone would need. Don't assume a token is non-text because it usually is.
@@ -57,18 +58,18 @@ Every token must clear the threshold for each role it plays, against the backgro
 
 ### Inversion rule (light → dark)
 
-Any `rgba(34,34,34, X)` in light becomes `rgba(243,243,243, X)` in dark. Same opacities, RGB flipped: dark paper is the light ink (`#222222`) and dark ink is the light paper (`#f3f3f3`). A solid grey `g` that equals `ink @ a` on paper becomes `paper @ a` on dark paper, which is `277 − g` per channel (`#6b6b6b` → `#aaaaaa`, `#dedede` → `#373737`). The accent has no hue to shift; it inverts like every other grey (`#454545` → `#d0d0d0`), which already reads brighter on dark paper. Raised surfaces are the exception: `paper-2` and the `backend` white fill stay *lighter* than dark paper (`paper @ 0.06` → `#2f2f2f`, `paper @ 0.04` → `#2a2a2a`) instead of mirroring to a value darker than paper.
+Any `rgba(34,34,34, X)` in light becomes `rgba(243,243,243, X)` in dark. Same opacities, RGB flipped: dark paper is the light ink (`#222222`) and dark ink is the light paper (`#f3f3f3`). A solid grey `g` that equals `ink @ a` on paper becomes `paper @ a` on dark paper, which is `277 − g` per channel (`#6b6b6b` → `#aaaaaa`, `#dedede` → `#373737`). The accent has no hue to shift; it inverts like every other grey (`#454545` → `#d0d0d0`), which already reads brighter on dark paper. Raised surfaces are the exception: `paper-2` and the `backend` white fill stay _lighter_ than dark paper (`paper @ 0.06` → `#2f2f2f`, `paper @ 0.04` → `#2a2a2a`) instead of mirroring to a value darker than paper.
 
 ### Series palette (multi-series chart types only)
 
 A small set of greys for chart types that genuinely need to distinguish multiple overlapping entities (currently: **radar**). The "1-focal" rule still holds — `accent` is reserved for the focal series; the palette below covers the rest. **Not Figma tokens:** the source has no series colors, so this skin derives a grey ladder (every stroke ≥ 3:1 on paper in both columns) and pairs each step with a dash pattern, following the Figma coverage bar's own encoding (solid / hatched / dotted segments, eyeballed). No hue is introduced.
 
-| Token | Light | Dark | Notes |
-|---|---|---|---|
-| `series-1` | `#303030` | `#e5e5e5` | Non-focal series; solid stroke (11.89:1 / 12.63:1) |
-| `series-2` | `#555555` | `#c0c0c0` | Non-focal series; dashed `6,3` (6.72:1 / 8.74:1) |
-| `series-3` | `#666666` | `#afafaf` | Non-focal series; dotted `2,3` (5.17:1 / 7.25:1) |
-| `series-4` | `#777777` | `#9e9e9e` | Non-focal series; long dash `10,4` (4.04:1 / 5.94:1) |
+| Token      | Light     | Dark      | Notes                                                  |
+| ---------- | --------- | --------- | ------------------------------------------------------ |
+| `series-1` | `#303030` | `#e5e5e5` | Non-focal series; solid stroke (11.89:1 / 12.63:1)     |
+| `series-2` | `#555555` | `#c0c0c0` | Non-focal series; dashed `6,3` (6.72:1 / 8.74:1)       |
+| `series-3` | `#666666` | `#afafaf` | Non-focal series; dotted `2,3` (5.17:1 / 7.25:1)       |
+| `series-4` | `#777777` | `#9e9e9e` | Non-focal series; long dash `10,4` (4.04:1 / 5.94:1)   |
 | `series-5` | `#858585` | `#909090` | Non-focal series; dash-dot `8,3,2,3` (3.33:1 / 4.98:1) |
 
 Fills sit at `0.08` opacity light, `0.10` dark (greys stack into mud faster than hues); strokes use the full color with the listed dash pattern, which is mandatory because grey value alone is not a reliable series key. The focal series is `accent` at `stroke-strong` (2px) solid over an `accent-tint` fill. **Don't backfill these tokens to non-chart types** — architecture, swimlane, etc. continue to use muted-ink variants. The series palette is opt-in for diagrams where overlapping shapes demand distinguishable color, not a license to add color elsewhere.
@@ -77,17 +78,17 @@ Fills sit at `0.08` opacity light, `0.10` dark (greys stack into mud faster than
 
 A self-contained palette for the terminal-window primitive (see `primitive-terminal.md`) — a CLI-chrome register for dev-tool posts and technical social cards. It does not replace the default skin above and isn't affected by onboarding; it's a second, fixed skin you opt into per-diagram.
 
-| Token | Hex | Purpose |
-|---|---|---|
-| `terminal-page` | `#0a0a0a` | Page background behind the window |
-| `terminal-paper` | `#141414` | Window body, node fill |
-| `terminal-bar` | `#1b1b1b` | Titlebar strip |
-| `terminal-border` | `#2b2b2b` | Window border, hairlines |
-| `terminal-ink` | `#f5f5f5` | Primary text, primary stroke (same white-smoke as default `ink`) |
-| `terminal-muted` | `#9a9a9a` | Secondary text, sublabels, ring stroke |
-| `terminal-soft` | `#5c5c5c` | Tertiary — inactive dots, spokes |
-| `terminal-accent` | `#ff5a36` | The one accent — focal station, prompt sign, active dot |
-| `terminal-accent-tint` | `rgba(255,90,54,0.12)` | Fill for accent-bordered boxes |
+| Token                  | Hex                    | Purpose                                                          |
+| ---------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `terminal-page`        | `#0a0a0a`              | Page background behind the window                                |
+| `terminal-paper`       | `#141414`              | Window body, node fill                                           |
+| `terminal-bar`         | `#1b1b1b`              | Titlebar strip                                                   |
+| `terminal-border`      | `#2b2b2b`              | Window border, hairlines                                         |
+| `terminal-ink`         | `#f5f5f5`              | Primary text, primary stroke (same white-smoke as default `ink`) |
+| `terminal-muted`       | `#9a9a9a`              | Secondary text, sublabels, ring stroke                           |
+| `terminal-soft`        | `#5c5c5c`              | Tertiary — inactive dots, spokes                                 |
+| `terminal-accent`      | `#ff5a36`              | The one accent — focal station, prompt sign, active dot          |
+| `terminal-accent-tint` | `rgba(255,90,54,0.12)` | Fill for accent-bordered boxes                                   |
 
 **1-accent rule still holds.** Everything that isn't `terminal-ink` or `terminal-muted`/`terminal-soft` should be `terminal-accent` — never introduce a second hue.
 
@@ -95,29 +96,35 @@ A self-contained palette for the terminal-window primitive (see `primitive-termi
 
 ## Typography
 
-| Role | Family | Size | Weight | Usage |
-|---|---|---|---|---|
-| `title` | Noto Sans KR | 1.75rem | 700 | Page H1 |
-| `node-name` | Noto Sans KR | 12px | 700 | Human-readable labels |
-| `sublabel` | Noto Sans Mono | 9px | 400 | Port, protocol, URL, field type |
-| `eyebrow` | Noto Sans Mono | 7–8px | 500, tracked 0.18em, uppercase | Type tags, axis labels |
-| `arrow-label` | Noto Sans Mono | 8px | 400, tracked 0.06em | Arrow annotations |
-| `callout` | Noto Serif KR | 14px | 400, `font-style: italic` (Latin from Noto Serif's true italic; Hangul synthesized — Noto Serif KR ships no italic) | Editorial asides only |
+| Role          | Family         | Size    | Weight                                                                                                              | Usage                           |
+| ------------- | -------------- | ------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `title`       | Noto Sans KR   | 1.75rem | 700                                                                                                                 | Page H1                         |
+| `node-name`   | Noto Sans KR   | 12px    | 700                                                                                                                 | Human-readable labels           |
+| `sublabel`    | Noto Sans Mono | 9px     | 400                                                                                                                 | Port, protocol, URL, field type |
+| `eyebrow`     | Noto Sans Mono | 7–8px   | 500, tracked 0.18em, uppercase                                                                                      | Type tags, axis labels          |
+| `arrow-label` | Noto Sans Mono | 8px     | 400, tracked 0.06em                                                                                                 | Arrow annotations               |
+| `callout`     | Noto Serif KR  | 14px    | 400, `font-style: italic` (Latin from Noto Serif's true italic; Hangul synthesized — Noto Serif KR ships no italic) | Editorial asides only           |
 
 Sources: `title` and `node-name` are the Figma file's only family, Noto Sans KR Bold 700 (top-bar title `26:11772`, section and card headings `26:11811`, `26:11789`); supporting prose (page subtitle, HTML card body, legend body) uses Noto Sans KR Regular 400, the Figma body and caption weight (`26:11868`, `26:11785`). Sizes follow the skill's role ramp (`output-spec.md`), not the Figma 10–19px UI sizes. The `sublabel` / `eyebrow` / `arrow-label` mono and the `callout` serif are **skill defaults, not Figma tokens**. Type references that write weight 600 for names take 700 in this skin; 600 is not loaded, and font matching would resolve it to 700 anyway.
 
 ### Font stack
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap"
+  rel="stylesheet"
+/>
 ```
 
 Role stacks (the shipped templates' `--font-*` variables take these values):
 
 ```css
---font-sans:  'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; /* title, node-name, prose */
---font-mono:  'Noto Sans Mono', ui-monospace, monospace;                                    /* sublabel, eyebrow, arrow-label */
---font-serif: 'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;              /* callout only */
+--font-sans:
+  "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; /* title, node-name, prose */
+--font-mono:
+  "Noto Sans Mono", ui-monospace, monospace; /* sublabel, eyebrow, arrow-label */
+--font-serif:
+  "Noto Serif", "Noto Serif KR", "AppleMyungjo", "Batang", serif; /* callout only */
 ```
 
 The shipped templates style `h1` with `var(--font-serif)` at weight 400; in this skin the page H1 takes `var(--font-sans)` at 700. The serif stack is used only by callouts.
@@ -128,10 +135,10 @@ The font source decides whether a diagram makes any network request. It is a ski
 
 Font source: `web`
 
-| Value | What ships | Network |
-|---|---|---|
+| Value           | What ships                                                                                                    | Network                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `web` (default) | The Google Fonts `<link>` above; text renders in Noto Sans KR, Noto Sans Mono, and Noto Serif / Noto Serif KR | One stylesheet request to `fonts.googleapis.com`, plus the font files |
-| `system` | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces | None |
+| `system`        | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces     | None                                                                  |
 
 Use `system` when the user asks for offline output, system fonts, or no Google Fonts, or when this line says `system`. In `system` mode:
 
@@ -163,7 +170,7 @@ Three rules follow from Hangul metrics:
 - **Floor of 12px.** Hangul goes muddy below 12px. If a Korean name doesn't fit at 12px, cut the name — don't shrink the type.
 - **Arrow labels, eyebrows, legend text, and Korean-prose sublabels switch register.** Those slots are 7–9px Noto Sans Mono, the short ones uppercase and tracked, which Hangul has neither a face nor legibility for. A Korean label in one of those slots becomes 12px Noto Sans KR at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above, still rounded to a multiple of 4). Latin labels in the same diagram keep the mono treatment.
 
-**Load-bearing rule:** Mono is for *technical* content (ports, commands, URLs, field types). Names go in Noto Sans KR 700. Page title is Noto Sans KR 700. Italic serif (Noto Serif, then synthesized Noto Serif KR) is reserved for annotation callouts (see `primitive-annotation.md`). **Never JetBrains Mono** as a blanket "dev" font.
+**Load-bearing rule:** Mono is for _technical_ content (ports, commands, URLs, field types). Names go in Noto Sans KR 700. Page title is Noto Sans KR 700. Italic serif (Noto Serif, then synthesized Noto Serif KR) is reserved for annotation callouts (see `primitive-annotation.md`). **Never JetBrains Mono** as a blanket "dev" font.
 
 ### Traditional Chinese labels
 
@@ -205,17 +212,17 @@ Counting by script is still the trap. `Шкаф ODF-2` is four Cyrillic letters,
 
 ## Stroke, radius, spacing
 
-| Token | Value | Use |
-|---|---|---|
-| `stroke-thin` | `0.8` | Tag-box outlines, leaf nodes (skill default; the Figma file has no sub-pixel strokes) |
-| `stroke-default` | `1` | Most strokes (Figma: 1px solid everywhere) |
-| `stroke-strong` | `2` | Emphasis strokes: the `focal` outline and the `accent` headline arrow (derived; weight carries focus in place of hue) |
-| `radius-sm` | `2` | Small tags: type tags, badges, chips (Figma chips and buttons use 3px; held at the skill's `rx=2` tag rule) |
-| `radius-md` | `0` | Node boxes (Figma result cards `26:11788` are sharp) |
-| `radius-lg` | `0` | Containers, rings (Figma service frame `26:11746` and coverage bar `26:11812` are sharp) |
-| `grid` | `4` | Every coord, size, and gap is divisible by 4 (hard rule) |
+| Token            | Value | Use                                                                                                                   |
+| ---------------- | ----- | --------------------------------------------------------------------------------------------------------------------- |
+| `stroke-thin`    | `0.8` | Tag-box outlines, leaf nodes (skill default; the Figma file has no sub-pixel strokes)                                 |
+| `stroke-default` | `1`   | Most strokes (Figma: 1px solid everywhere)                                                                            |
+| `stroke-strong`  | `2`   | Emphasis strokes: the `focal` outline and the `accent` headline arrow (derived; weight carries focus in place of hue) |
+| `radius-sm`      | `2`   | Small tags: type tags, badges, chips (Figma chips and buttons use 3px; held at the skill's `rx=2` tag rule)           |
+| `radius-md`      | `0`   | Node boxes (Figma result cards `26:11788` are sharp)                                                                  |
+| `radius-lg`      | `0`   | Containers, rings (Figma service frame `26:11746` and coverage bar `26:11812` are sharp)                              |
+| `grid`           | `4`   | Every coord, size, and gap is divisible by 4 (hard rule)                                                              |
 
-- **Radius override for type references.** Type references write literal radii. In this skin every *box* (node, card, cell, bar, artifact chip, zone, cluster, frame, nested ring) takes `0`, whatever `rx` it is written with; every *tag* (type tag, badge, WIP chip, data chip, operator tab) takes `radius-sm` = 2. Radii that carry shape meaning stay as written: the flowchart start/end oval (`rx=20`), circles, dots, and legend swatches. The HTML framed container and summary cards (`layout-budget.md`: 8px / 6px) take 0 too. `0` is the "none" option in SKILL.md §4; Figma's 3px small-part radius maps to the 2px tag rule.
+- **Radius override for type references.** Type references write literal radii. In this skin every _box_ (node, card, cell, bar, artifact chip, zone, cluster, frame, nested ring) takes `0`, whatever `rx` it is written with; every _tag_ (type tag, badge, WIP chip, data chip, operator tab) takes `radius-sm` = 2. Radii that carry shape meaning stay as written: the flowchart start/end oval (`rx=20`), circles, dots, and legend swatches. The HTML framed container and summary cards (`layout-budget.md`: 8px / 6px) take 0 too. `0` is the "none" option in SKILL.md §4; Figma's 3px small-part radius maps to the 2px tag rule.
 - **Strokes.** 1px like the Figma file. `stroke-strong` (2px) is reserved for focus: the `focal` outline and the `accent` headline arrow. Type references that give the focal stroke 1.2–1.6 take 2 here. 1px strokes keep their `.5` offsets; 2px strokes sit on whole-pixel coordinates.
 - **Shadows.** None. The Figma file uses none, and diagrams never use them.
 - **Spacing.** The Figma rhythm (content padding 28, section gap 24, card padding 16, card gap 12, heading gap 10, chip gap 8) is not imported; the 4px grid governs, and Figma's 8 / 12 / 16 / 24 steps already sit on it. The source's density is medium-low, with generous white space, so prefer the low end of each type's node budget.
@@ -226,15 +233,15 @@ Counting by script is still the trap. `Шкаф ODF-2` is four Cyrillic letters,
 
 Semantic role combinations — reference these by name in type specs.
 
-| Type | Fill | Stroke |
-|---|---|---|
+| Type              | Fill                             | Stroke                                  |
+| ----------------- | -------------------------------- | --------------------------------------- |
 | `focal` (1–2 max) | `accent-tint` (`#dedede`, solid) | `accent` at `stroke-strong` (2px) solid |
-| `backend` | `#ffffff` (white) | `ink` 1px |
-| `store` | `ink @ 0.05` | `muted` 1px |
-| `external` | `ink @ 0.03` | `ink @ 0.55` 1px |
-| `input` | `muted @ 0.10` | `soft` 1px |
-| `optional` | `ink @ 0.02` | `ink @ 0.55` dashed `4,3` |
-| `security` | `accent @ 0.05` | `accent` 1px dashed `4,4` |
+| `backend`         | `#ffffff` (white)                | `ink` 1px                               |
+| `store`           | `ink @ 0.05`                     | `muted` 1px                             |
+| `external`        | `ink @ 0.03`                     | `ink @ 0.55` 1px                        |
+| `input`           | `muted @ 0.10`                   | `soft` 1px                              |
+| `optional`        | `ink @ 0.02`                     | `ink @ 0.55` dashed `4,3`               |
+| `security`        | `accent @ 0.05`                  | `accent` 1px dashed `4,4`               |
 
 **Focus without hue.** The Figma file marks its selected state (active navigation item `26:11760`) with a `#dedede` tile, a filled dark-grey icon and a bold label, never with color. Diagrams do the same: a `focal` node is the only node with the solid `#dedede` fill **and** the only node with a 2px solid outline. Against `backend` (white fill, 1px `#222` outline) it differs in both fill value and stroke weight, so it survives greyscale printing and color-blind viewing. Its name stays `ink` 700; `accent` text (`#454545`) is too close to `ink` (`#222`) to read as emphasis, so don't rely on it. An optional third cue echoes the filled active icon: a filled `accent` type tag with `ink-strong` text, counted as part of the same focal element. The washed types (`store` ≈ `#e9e9e9`, `input` ≈ `#e5e5e5`, `security` ≈ `#eaeaea`, `external` ≈ `#ededed` on paper) sit close to `#dedede` in value, so the 2px solid outline, not the fill, separates focal from them: never give any other node a 2px outline. Inside a focal box, sublabels use `ink` or `accent` (`muted` 3.96:1 and `soft` 3.79:1 on `#dedede` fail).
 
@@ -273,52 +280,52 @@ Four options:
 
 Status: **pending user verification.** No diagram has been rendered with this skin yet, and the dark column is unrendered.
 
-**Source.** `figma-raw.md` in this directory: a read-only Figma MCP dump made by a separate worker (`get_metadata` on `26:11732`; `get_variable_defs` on `26:11732`, `26:11746`, `26:11788`, all `{}`; `get_design_context` on `26:11732` with its render). This mapping did not access Figma live; every Figma value below is second-hand from that dump. Values the dump marks *eyeballed* are low confidence.
+**Source.** `figma-raw.md` in this directory: a read-only Figma MCP dump made by a separate worker (`get_metadata` on `26:11732`; `get_variable_defs` on `26:11732`, `26:11746`, `26:11788`, all `{}`; `get_design_context` on `26:11732` with its render). This mapping did not access Figma live; every Figma value below is second-hand from that dump. Values the dump marks _eyeballed_ are low confidence.
 
 **What the node is.** Frame `종합 피드백` ("overall feedback"), 860 × 1240: one desktop/tablet web-app screen in a low-fidelity wireframe style (a practice-result and feedback view), not a slide deck, mobile screen or component sheet. Service frame `26:11746` 820 × 1180 = sidebar 64 + workspace 756, with a 700px content column, result cards 344 × 128, a coverage bar 700 × 22, and problem rows 64 tall. The hidden screen switcher `26:11733` was not rendered and contributed nothing.
 
 **Detected values.**
 
-| Value | Source node(s) | Mapped to | Confidence |
-|---|---|---|---|
-| `#222` text | `26:11772`, dominant | `ink`, `link` | high |
-| `#6b6b6b` text | `26:11785`, `26:11791` | `muted` | high |
-| `white` surface | `26:11746`, `26:11788`, `26:11869` | `paper-2`, `backend` fill, `ink-strong` | high (value); medium (`ink-strong` use is derived) |
-| `#f3f3f3` surface | `26:11747`, `26:11775` | `paper` | high (value); medium (as the canvas, eyeballed "#f3f3f3–#f5f5f5") |
-| `#dedede` active surface | `26:11760` (single use) | `accent-tint`, solid | high (value); medium (one sample) |
-| `#454545` emphasis | `26:11813` (single use, a data fill) | `accent` | high (value); medium (one sample, used as a fill not a stroke) |
-| `#c5c5c5` border | `26:11771`, `26:11867`, dominant | `rule` (`rgba(34,34,34,0.22)`) | high |
-| `#999` border | `26:11746` | `rule-solid` (`rgba(34,34,34,0.43)`) | high |
-| Pending hatch, unsupported dotted box, nav icons | `26:11814`, `26:11816`, icon SVGs | not used; their solid/hatch/dot idea informs the series dash patterns | low (eyeballed) |
-| Radius 3px small parts, 0 on cards, frame and bar | `26:11775`, `26:11869`, `26:11751`; `26:11788`, `26:11746` | `radius-sm` 2, `radius-md` 0, `radius-lg` 0 | high |
-| Strokes 1px solid | everywhere | `stroke-default` 1 | high |
-| Shadows: none | design context code; screenshot (eyeballed) | none | high |
+| Value                                             | Source node(s)                                             | Mapped to                                                             | Confidence                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `#222` text                                       | `26:11772`, dominant                                       | `ink`, `link`                                                         | high                                                              |
+| `#6b6b6b` text                                    | `26:11785`, `26:11791`                                     | `muted`                                                               | high                                                              |
+| `white` surface                                   | `26:11746`, `26:11788`, `26:11869`                         | `paper-2`, `backend` fill, `ink-strong`                               | high (value); medium (`ink-strong` use is derived)                |
+| `#f3f3f3` surface                                 | `26:11747`, `26:11775`                                     | `paper`                                                               | high (value); medium (as the canvas, eyeballed "#f3f3f3–#f5f5f5") |
+| `#dedede` active surface                          | `26:11760` (single use)                                    | `accent-tint`, solid                                                  | high (value); medium (one sample)                                 |
+| `#454545` emphasis                                | `26:11813` (single use, a data fill)                       | `accent`                                                              | high (value); medium (one sample, used as a fill not a stroke)    |
+| `#c5c5c5` border                                  | `26:11771`, `26:11867`, dominant                           | `rule` (`rgba(34,34,34,0.22)`)                                        | high                                                              |
+| `#999` border                                     | `26:11746`                                                 | `rule-solid` (`rgba(34,34,34,0.43)`)                                  | high                                                              |
+| Pending hatch, unsupported dotted box, nav icons  | `26:11814`, `26:11816`, icon SVGs                          | not used; their solid/hatch/dot idea informs the series dash patterns | low (eyeballed)                                                   |
+| Radius 3px small parts, 0 on cards, frame and bar | `26:11775`, `26:11869`, `26:11751`; `26:11788`, `26:11746` | `radius-sm` 2, `radius-md` 0, `radius-lg` 0                           | high                                                              |
+| Strokes 1px solid                                 | everywhere                                                 | `stroke-default` 1                                                    | high                                                              |
+| Shadows: none                                     | design context code; screenshot (eyeballed)                | none                                                                  | high                                                              |
 
 **Fonts.**
 
-| Role | Family / weight | Status | Source |
-|---|---|---|---|
-| `title` | Noto Sans KR 700 | `exact` (Google Fonts) | Figma Bold, `26:11772` |
-| `node-name` | Noto Sans KR 700 | `exact` (Google Fonts) | Figma Bold, `26:11811`, `26:11789` |
-| `sublabel` | Noto Sans Mono 400 | skill default, not a Figma token | Figma has no mono face. Chosen as the Noto superfamily's mono: neutral, Latin and Cyrillic, sits beside Noto Sans KR |
-| `eyebrow` | Noto Sans Mono 500 | skill default, not a Figma token | as above |
-| `arrow-label` | Noto Sans Mono 400 | skill default, not a Figma token | as above |
-| `callout` | Noto Serif KR 400 italic (Latin from Noto Serif italic) | skill default, not a Figma token | Korean-capable Google serif; pairs with Noto Sans KR |
-| Korean register switch | Noto Sans KR 500, 12px | skill rule | not a Figma weight; loaded for the switch |
-| Prose, subtitles | Noto Sans KR 400 | `exact` (Google Fonts) | Figma Regular, `26:11868`, `26:11785` |
+| Role                   | Family / weight                                         | Status                           | Source                                                                                                               |
+| ---------------------- | ------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `title`                | Noto Sans KR 700                                        | `exact` (Google Fonts)           | Figma Bold, `26:11772`                                                                                               |
+| `node-name`            | Noto Sans KR 700                                        | `exact` (Google Fonts)           | Figma Bold, `26:11811`, `26:11789`                                                                                   |
+| `sublabel`             | Noto Sans Mono 400                                      | skill default, not a Figma token | Figma has no mono face. Chosen as the Noto superfamily's mono: neutral, Latin and Cyrillic, sits beside Noto Sans KR |
+| `eyebrow`              | Noto Sans Mono 500                                      | skill default, not a Figma token | as above                                                                                                             |
+| `arrow-label`          | Noto Sans Mono 400                                      | skill default, not a Figma token | as above                                                                                                             |
+| `callout`              | Noto Serif KR 400 italic (Latin from Noto Serif italic) | skill default, not a Figma token | Korean-capable Google serif; pairs with Noto Sans KR                                                                 |
+| Korean register switch | Noto Sans KR 500, 12px                                  | skill rule                       | not a Figma weight; loaded for the switch                                                                            |
+| Prose, subtitles       | Noto Sans KR 400                                        | `exact` (Google Fonts)           | Figma Regular, `26:11868`, `26:11785`                                                                                |
 
 The font `<link>` above returned HTTP 200 from `fonts.googleapis.com/css2` on 2026-11-13 and served Noto Sans KR 400/500/700, Noto Sans Mono 400/500, Noto Serif 400 upright and italic, Noto Serif KR 400, Noto Sans TC 400/500/700 and Noto Serif TC 400. Rendered `getComputedStyle` verification is still pending until a diagram is built.
 
 **Contrast (WCAG 2.x, computed).**
 
-| Token | Light value | vs `#f3f3f3` | Dark value | vs `#222222` |
-|---|---|---|---|---|
-| `ink` | `#222222` | 14.34:1 | `#f3f3f3` | 14.34:1 |
-| `muted` | `#6b6b6b` | 4.80:1 | `#aaaaaa` | 6.85:1 |
-| `soft` | `#6e6e6e` | 4.60:1 | `#a7a7a7` | 6.61:1 |
-| `link` | `#222222` | 14.34:1 | `#f3f3f3` | 14.34:1 |
-| `accent` | `#454545` | 8.64:1 | `#d0d0d0` | 10.32:1 |
-| `ink-strong` on 0.85 `accent` fill | `#ffffff` on `#5f5f5f` | 6.39:1 | `#222222` on `#b6b6b6` | 7.85:1 |
+| Token                              | Light value            | vs `#f3f3f3` | Dark value             | vs `#222222` |
+| ---------------------------------- | ---------------------- | ------------ | ---------------------- | ------------ |
+| `ink`                              | `#222222`              | 14.34:1      | `#f3f3f3`              | 14.34:1      |
+| `muted`                            | `#6b6b6b`              | 4.80:1       | `#aaaaaa`              | 6.85:1       |
+| `soft`                             | `#6e6e6e`              | 4.60:1       | `#a7a7a7`              | 6.61:1       |
+| `link`                             | `#222222`              | 14.34:1      | `#f3f3f3`              | 14.34:1      |
+| `accent`                           | `#454545`              | 8.64:1       | `#d0d0d0`              | 10.32:1      |
+| `ink-strong` on 0.85 `accent` fill | `#ffffff` on `#5f5f5f` | 6.39:1       | `#222222` on `#b6b6b6` | 7.85:1       |
 
 Non-text marks: the `focal` stroke is 8.64:1 against paper and 7.13:1 against `#dedede`; `ink @ 0.55` is 3.56:1 against paper, 3.37:1 against `#ededed` and 3.43:1 against `#efefef`; `muted` arrows are 4.80:1. Decorative only: `rule` composites to `#c5c5c5` (1.56:1) and `rule-solid` to `#999999` (2.57:1).
 

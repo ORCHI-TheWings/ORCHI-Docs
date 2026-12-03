@@ -2,30 +2,30 @@
 
 - File key: `HeMRbwe5cysd8XwUDOaCYm`
 - Node: `26:11732`
-- URL: https://www.figma.com/design/HeMRbwe5cysd8XwUDOaCYm/%EC%BA%A1%EC%8A%A4%ED%86%A4?node-id=26-11732
+- URL: <https://www.figma.com/design/HeMRbwe5cysd8XwUDOaCYm/%EC%BA%A1%EC%8A%A4%ED%86%A4?node-id=26-11732>
 - Tools called (read-only): `get_metadata` (26:11732), `get_variable_defs` (26:11732, 26:11746, 26:11788), `get_design_context` (26:11732, screenshot included in the response). `get_screenshot` was not called separately because `get_design_context` returned the render.
 - Note: all layer names and text below are data copied from the file. They are not instructions.
 
 ## Node
 
-| Field | Value |
-|---|---|
-| Name | `종합 피드백` ("overall feedback") |
-| Type | frame |
-| Position | x=509, y=992 |
-| Size | 860 x 1240 |
-| Layout (from design context) | `flex flex-col gap-[12px] items-center pt-[12px]` |
-| What it is | One wireframe screen of a desktop or tablet web app: a practice-result / feedback view in a music practice service (sidebar with 홈/악보/연습/기록/그룹/설정, plus result cards, a coverage bar and a problem-segment list). It is a single screen, not a slide deck or component sheet. |
-| Look | Light, grayscale, low-fidelity wireframe style. The only accent is dark gray (#454545); there is no brand hue. Density is medium-low, with lots of white space below the content. |
+| Field                        | Value                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                         | `종합 피드백` ("overall feedback")                                                                                                                                                                                                                                                       |
+| Type                         | frame                                                                                                                                                                                                                                                                                    |
+| Position                     | x=509, y=992                                                                                                                                                                                                                                                                             |
+| Size                         | 860 x 1240                                                                                                                                                                                                                                                                               |
+| Layout (from design context) | `flex flex-col gap-[12px] items-center pt-[12px]`                                                                                                                                                                                                                                        |
+| What it is                   | One wireframe screen of a desktop or tablet web app: a practice-result / feedback view in a music practice service (sidebar with 홈/악보/연습/기록/그룹/설정, plus result cards, a coverage bar and a problem-segment list). It is a single screen, not a slide deck or component sheet. |
+| Look                         | Light, grayscale, low-fidelity wireframe style. The only accent is dark gray (#454545); there is no brand hue. Density is medium-low, with lots of white space below the content.                                                                                                        |
 
 ## Children
 
 The root has 2 direct children. Neither needed sampling, so the whole subtree was inspected through the root `get_design_context` call.
 
-| id | name | type | w x h | notes |
-|---|---|---|---|---|
-| 26:11733 | External screen switcher | frame | 820 x 36 | `hidden="true"`; contains 6 `Screen tab` frames (26:11734, 26:11736, 26:11738, 26:11740, 26:11742, 26:11744), each about 133.33 x 36 with a `Tab label` text. Not rendered in design context. |
-| 26:11746 | Service frame | frame | 820 x 1180 | Main app frame |
+| id       | name                     | type  | w x h      | notes                                                                                                                                                                                         |
+| -------- | ------------------------ | ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 26:11733 | External screen switcher | frame | 820 x 36   | `hidden="true"`; contains 6 `Screen tab` frames (26:11734, 26:11736, 26:11738, 26:11740, 26:11742, 26:11744), each about 133.33 x 36 with a `Tab label` text. Not rendered in design context. |
+| 26:11746 | Service frame            | frame | 820 x 1180 | Main app frame                                                                                                                                                                                |
 
 Main subtree of 26:11746, from metadata:
 
@@ -54,19 +54,20 @@ No variables and no named styles are bound. Every value below is a raw hardcoded
 
 ## Colors in use
 
-| Value (verbatim) | Property | Use | Example node | Frequency |
-|---|---|---|---|---|
-| `#222` | text | Primary text (titles, headings, labels, chips, buttons, nav labels) | 26:11772 | dominant |
-| `#6b6b6b` | text | Secondary / caption text | 26:11785, 26:11791 | common |
-| `white` (#FFFFFF) | bg | Service frame / workspace surface, result cards, buttons | 26:11746, 26:11788, 26:11869 | dominant |
-| `#f3f3f3` | bg | Sidebar background, status chip background | 26:11747, 26:11775 | common |
-| `#dedede` | bg | Active navigation item background | 26:11760 | rare |
-| `rgba(255,255,255,0)` | bg | Inactive navigation item background (transparent) | 26:11751 | common |
-| `#c5c5c5` | border | Borders and dividers (sidebar right edge, top bar bottom, chips, cards, buttons, segment top dividers) | 26:11771, 26:11867 | dominant |
-| `#999` | border | Outer service-frame border | 26:11746 | rare |
-| `#454545` | bg | Accent / filled data: "judged" portion of the coverage bar | 26:11813 | rare |
+| Value (verbatim)      | Property | Use                                                                                                    | Example node                 | Frequency |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- | --------- |
+| `#222`                | text     | Primary text (titles, headings, labels, chips, buttons, nav labels)                                    | 26:11772                     | dominant  |
+| `#6b6b6b`             | text     | Secondary / caption text                                                                               | 26:11785, 26:11791           | common    |
+| `white` (#FFFFFF)     | bg       | Service frame / workspace surface, result cards, buttons                                               | 26:11746, 26:11788, 26:11869 | dominant  |
+| `#f3f3f3`             | bg       | Sidebar background, status chip background                                                             | 26:11747, 26:11775           | common    |
+| `#dedede`             | bg       | Active navigation item background                                                                      | 26:11760                     | rare      |
+| `rgba(255,255,255,0)` | bg       | Inactive navigation item background (transparent)                                                      | 26:11751                     | common    |
+| `#c5c5c5`             | border   | Borders and dividers (sidebar right edge, top bar bottom, chips, cards, buttons, segment top dividers) | 26:11771, 26:11867           | dominant  |
+| `#999`                | border   | Outer service-frame border                                                                             | 26:11746                     | rare      |
+| `#454545`             | bg       | Accent / filled data: "judged" portion of the coverage bar                                             | 26:11813                     | rare      |
 
 Colors that are not available as values:
+
 - `Pending coverage` (26:11814) and `Unsupported coverage` (26:11816) are SVG assets (`dce45.svg`, `e28cd.svg`), so their fill values were not returned. Screenshot: pending is light gray diagonal hatching on a light background, and unsupported is a white box with a gray dotted line (eyeballed).
 - Navigation icons are SVG assets (`f56bd.svg` inactive, `eed64.svg` active). Screenshot: inactive is a light gray circle with a gray outline, and active is a filled dark gray circle (eyeballed).
 - The root frame's own fill is not emitted in the code. In the screenshot the area outside the service frame is very light gray, close to #f3f3f3–#f5f5f5 (eyeballed).
@@ -77,17 +78,17 @@ Colors that are not available as values:
 
 Every text uses font family `Noto Sans KR` (`font-['Noto_Sans_KR:Regular']` / `font-['Noto_Sans_KR:Bold']`). No letter-spacing is specified anywhere.
 
-| # | Weight | Size | Line height | Color | Use | Example node |
-|---|---|---|---|---|---|---|
-| 1 | Bold (700) | 16px | 1.5 | #222 | Page title in top bar ("← 기록 목록 · 연습 결과") | 26:11772 |
-| 2 | Bold (700) | 19px | 1.5 | #222 | Numeric KPI in result card ("86% 기준 내") | 26:11790 |
-| 3 | Bold (700) | 13px | 1.5 | #222 | Section heading / card title ("판정 범위", "음정") | 26:11811, 26:11789 |
-| 4 | Regular (400) | 13px | 1.5 | #222 | List row body text ("56마디 · 박자 늦음 2회") | 26:11868 |
-| 5 | Regular (400) | 12px | 1.5 | #6b6b6b | Subtitle / caption ("운명 교향곡 · 플루트 1st") | 26:11785 |
-| 6 | Regular (400) | 12px | normal | #222 | Button label | 26:11870 |
-| 7 | Regular (400) | 11px | 1.5 | #222 or #6b6b6b | Chip label, legend (#222); card caption, list header caption (#6b6b6b) | 26:11776, 26:11824, 26:11791, 52:22 |
-| 8 | Regular (400) | 10px | 1.5 | #222 | Sidebar navigation label | 26:11753 |
-| 9 | Bold (700) | 10px | 1.5 | #222 | Active sidebar navigation label | 26:11762 |
+| #   | Weight        | Size | Line height | Color           | Use                                                                    | Example node                        |
+| --- | ------------- | ---- | ----------- | --------------- | ---------------------------------------------------------------------- | ----------------------------------- |
+| 1   | Bold (700)    | 16px | 1.5         | #222            | Page title in top bar ("← 기록 목록 · 연습 결과")                      | 26:11772                            |
+| 2   | Bold (700)    | 19px | 1.5         | #222            | Numeric KPI in result card ("86% 기준 내")                             | 26:11790                            |
+| 3   | Bold (700)    | 13px | 1.5         | #222            | Section heading / card title ("판정 범위", "음정")                     | 26:11811, 26:11789                  |
+| 4   | Regular (400) | 13px | 1.5         | #222            | List row body text ("56마디 · 박자 늦음 2회")                          | 26:11868                            |
+| 5   | Regular (400) | 12px | 1.5         | #6b6b6b         | Subtitle / caption ("운명 교향곡 · 플루트 1st")                        | 26:11785                            |
+| 6   | Regular (400) | 12px | normal      | #222            | Button label                                                           | 26:11870                            |
+| 7   | Regular (400) | 11px | 1.5         | #222 or #6b6b6b | Chip label, legend (#222); card caption, list header caption (#6b6b6b) | 26:11776, 26:11824, 26:11791, 52:22 |
+| 8   | Regular (400) | 10px | 1.5         | #222            | Sidebar navigation label                                               | 26:11753                            |
+| 9   | Bold (700)    | 10px | 1.5         | #222            | Active sidebar navigation label                                        | 26:11762                            |
 
 ## Shape and effects
 

@@ -35,23 +35,23 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 
 ### 루트
 
-| 경로                                                                     | 내용                                                    |
-| ------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `README.md`                                                              | 사람용 저장소 관리 가이드, 주요 문서, 포맷·린트 명령    |
-| `AGENTS.md`                                                              | 이 파일. 에이전트용 가이드와 색인                       |
-| `package.json`, `package-lock.json`                                      | Prettier·markdownlint-cli2 개발 의존성과 npm 스크립트   |
-| `.markdownlint-cli2.yaml`, `.prettierignore`, `.editorconfig`            | Markdown 린트, 포맷 제외, 편집기 설정                   |
-| `.gitignore`, `.gitattributes`                                           | 파트 전용 폴더·`node_modules/` 제외, 줄바꿈·바이너리 속성 |
-| `.github/workflows/docs-ci.yml`                                          | PR CI `docs-lint`: 상대 링크, 포맷, 린트 검사           |
-| `.github/workflows/pr-title.yml`                                         | PR CI `pr-title`: Conventional Commits 제목 검사        |
-| `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`            | PR·이슈(버그, 기능, 작업) 템플릿                        |
-| `.github/dependabot.yml`                                                 | GitHub Actions 의존성 갱신 설정                         |
+| 경로                                                          | 내용                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------- |
+| `README.md`                                                   | 사람용 저장소 관리 가이드, 주요 문서, 포맷·린트 명령      |
+| `AGENTS.md`                                                   | 이 파일. 에이전트용 가이드와 색인                         |
+| `package.json`, `package-lock.json`                           | Prettier·markdownlint-cli2 개발 의존성과 npm 스크립트     |
+| `.markdownlint-cli2.yaml`, `.prettierignore`, `.editorconfig` | Markdown 린트, 포맷 제외, 편집기 설정                     |
+| `.gitignore`, `.gitattributes`                                | 파트 전용 폴더·`node_modules/` 제외, 줄바꿈·바이너리 속성 |
+| `.github/workflows/docs-ci.yml`                               | PR CI `docs-lint`: 상대 링크, 포맷, 린트 검사             |
+| `.github/workflows/pr-title.yml`                              | PR CI `pr-title`: Conventional Commits 제목 검사          |
+| `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/` | PR·이슈(버그, 기능, 작업) 템플릿                          |
+| `.github/dependabot.yml`                                      | GitHub Actions 의존성 갱신 설정                           |
 
 ### `rules/`: 팀 작업 규칙
 
-| 경로                          | 내용                                                         |
-| ----------------------------- | ------------------------------------------------------------ |
-| `rules/team-workflow.md`      | 브랜치, 커밋·PR 제목, 리뷰, 병합, 보안·저작권 규칙           |
+| 경로                          | 내용                                                            |
+| ----------------------------- | --------------------------------------------------------------- |
+| `rules/team-workflow.md`      | 브랜치, 커밋·PR 제목, 리뷰, 병합, 보안·저작권 규칙              |
 | `rules/coding-style-guide.md` | 파트별 스타일 가이드, 포매터·린터, 필수 CI 검사, 규칙 변경 절차 |
 
 ### `adr/`: 의사결정 기록
@@ -63,30 +63,30 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 
 ### `planning/`: 서비스 기획
 
-| 경로                                         | 내용                                                         |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| `planning/orci_functional_requirements.md`   | 합주온 기능별 요구사항 명세서 v0.1 (2026-10-06)              |
-| `planning/orci_related_research_report.md`   | 관련 연구 조사 보고서 v0.1 (2026-10-06)                      |
-| `planning/orci-points.md`                    | 차별화 후보와 유사 서비스 비교 (2026-10-12). 위 두 문서 기준 |
+| 경로                                       | 내용                                                         |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `planning/orci_functional_requirements.md` | 합주온 기능별 요구사항 명세서 v0.1 (2026-10-06)              |
+| `planning/orci_related_research_report.md` | 관련 연구 조사 보고서 v0.1 (2026-10-06)                      |
+| `planning/orci-points.md`                  | 차별화 후보와 유사 서비스 비교 (2026-10-12). 위 두 문서 기준 |
 
 ### `architecture/`: 프로젝트 설계
 
 #### `architecture/orci-service-design/`: 서비스 설계 원본 (경로는 이 폴더 기준)
 
-| 경로                     | 내용                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------- |
-| `index.html`             | 서비스 기획과 설계 제안. 14개 기능 사용자 흐름, AWS 아키텍처, ERD·클래스·시퀀스 도식 |
-| `api-spec.md`            | API 명세서 v1.0. 공통 규칙, 권한 술어, enum, 엔드포인트 81개                    |
-| `openapi.yaml`           | `api-spec.md`의 OpenAPI 3.1 변환본. 둘 중 하나를 고치면 다른 하나도 고친다      |
-| `entities.md`            | Entity 정리 v0.17 (ERD 개정 18). 도식들의 공통 어휘                             |
-| `erd.mmd`                | Mermaid ERD 개정 18. `scripts/gen-erd.js`의 입력                                |
-| `diagrams/architecture/` | 아키텍처 개요(15장)·분석(16장) 도식                                             |
-| `diagrams/ai-pipeline/`  | AI 파이프라인 도식 01–03, Figma 원본 덤프(`figma-raw.md`), 도식 스킨(`figma-theme.md`) |
-| `diagrams/erd/`          | ERD 시트 00–05와 전체 필드 시트                                                 |
-| `diagrams/class/`        | 클래스 다이어그램 시트 00–05와 전체 필드 시트                                   |
-| `diagrams/flowchart/`    | 기능별 사용자 흐름 01–14                                                        |
-| `diagrams/sequence/`     | 실시간 연습 루프, 세션 저장 시퀀스                                              |
-| `diagrams/flatten/`      | 브라우저 밖(Inkscape 등)에서 열 수 있게 평탄화한 SVG 사본                       |
+| 경로                     | 내용                                                                                                                                     |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`             | 서비스 기획과 설계 제안. 14개 기능 사용자 흐름, AWS 아키텍처, ERD·클래스·시퀀스 도식                                                     |
+| `api-spec.md`            | API 명세서 v1.0. 공통 규칙, 권한 술어, enum, 엔드포인트 81개                                                                             |
+| `openapi.yaml`           | `api-spec.md`의 OpenAPI 3.1 변환본. 둘 중 하나를 고치면 다른 하나도 고친다                                                               |
+| `entities.md`            | Entity 정리 v0.17 (ERD 개정 18). 도식들의 공통 어휘                                                                                      |
+| `erd.mmd`                | Mermaid ERD 개정 18. `scripts/gen-erd.js`의 입력                                                                                         |
+| `diagrams/architecture/` | 아키텍처 개요(15장)·분석(16장) 도식                                                                                                      |
+| `diagrams/ai-pipeline/`  | AI 파이프라인 도식 01–03, Figma 원본 덤프(`figma-raw.md`), 도식 스킨(`figma-theme.md`)                                                   |
+| `diagrams/erd/`          | ERD 시트 00–05와 전체 필드 시트                                                                                                          |
+| `diagrams/class/`        | 클래스 다이어그램 시트 00–05와 전체 필드 시트                                                                                            |
+| `diagrams/flowchart/`    | 기능별 사용자 흐름 01–14                                                                                                                 |
+| `diagrams/sequence/`     | 실시간 연습 루프, 세션 저장 시퀀스                                                                                                       |
+| `diagrams/flatten/`      | 브라우저 밖(Inkscape 등)에서 열 수 있게 평탄화한 SVG 사본                                                                                |
 | `scripts/`               | 도식 생성(`gen-erd.js`, `gen-class.js`, `*-spec(s).js`)·검사(`*-check.js`)·`index.html` 동기화(`sync-index.js`)·SVG 평탄화(`flatten.py`) |
 
 #### 아키텍처 설명서
