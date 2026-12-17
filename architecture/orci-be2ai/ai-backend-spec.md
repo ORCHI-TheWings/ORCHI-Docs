@@ -282,21 +282,21 @@ sequenceDiagram
 
 `RecognitionInput`:
 
-| 필드                      | 타입    | 필수 | 내용                                                                                                                                     |
-| ------------------------- | ------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `sources`                 | array   | ✓    | 원본 파일. `fileOrder` 오름차순. 계약 2에서는 길이가 정확히 1이다                                                                        |
-| `sources[].fileId`        | uuid    | ✓    | `ScoreFile.fileId`                                                                                                                       |
-| `sources[].fileOrder`     | integer | ✓    | `ScoreFile.fileOrder`                                                                                                                    |
-| `sources[].bucket`, `key` | string  | ✓    | 원본 객체. `key`는 `ScoreFile.fileUri`(불변 최종 키)                                                                                     |
-| `sources[].contentType`   | string  | ✓    | `image/jpeg` 또는 `image/png`                                                                                                            |
-| `sources[].byteSize`      | integer | ✓    | 등록 때 검증한 크기                                                                                                                      |
-| `parts`                   | array   | ✓    | 악보의 `ScorePart` 전부, 생성 순서(ID 오름차순). 1개 이상. 워커는 결과의 `parts[i].scorePartId`에 `parts[i].scorePartId`를 그대로 넣는다 |
-| `parts[].partIndex`       | integer | ✓    | 0부터                                                                                                                                    |
-| `parts[].scorePartId`     | uuid    | ✓    | `ScorePart.scorePartId`                                                                                                                  |
-| `parts[].name`            | string  | ✓    | `ScorePart.partName`. 워커는 MusicXML `part-name`과 대조할 수 있다(맞지 않아도 실패하지 않는다)                                          |
-| `output.bucket`, `prefix` | string  | ✓    | 결과를 쓸 위치. `prefix`는 `/`로 끝나고 시도마다 다르다                                                                                  |
-| `mode`                    | enum    | ✓    | `RESTORE`(복원 경로) 또는 `DIRECT`(바로 경로). 백엔드는 `RESTORE`면 복원 큐에, `DIRECT`면 인식 큐에 발행한다                             |
-| `restoration`             | object  |      | 복원 워커만 넣는다 (§5.6). 백엔드는 넣지 않는다                                                                                          |
+| 필드                      | 타입    | 필수 | 내용                                                                                                                                         |
+| ------------------------- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources`                 | array   | ✓    | 원본 파일. `fileOrder` 오름차순. 계약 2에서는 길이가 정확히 1이다                                                                            |
+| `sources[].fileId`        | uuid    | ✓    | `ScoreFile.fileId`                                                                                                                           |
+| `sources[].fileOrder`     | integer | ✓    | `ScoreFile.fileOrder`                                                                                                                        |
+| `sources[].bucket`, `key` | string  | ✓    | 원본 객체. `key`는 `ScoreFile.fileUri`(불변 최종 키)                                                                                         |
+| `sources[].contentType`   | string  | ✓    | `image/jpeg` 또는 `image/png`                                                                                                                |
+| `sources[].byteSize`      | integer | ✓    | 등록 때 검증한 크기                                                                                                                          |
+| `parts`                   | array   | ✓    | 악보의 `ScorePart` 전부, 생성 순서(ID 오름차순). 1개 이상. 워커는 인식한 각 파트에 이 목록의 `scorePartId` 하나를 붙여 결과로 돌려준다(§5.5) |
+| `parts[].partIndex`       | integer | ✓    | 0부터                                                                                                                                        |
+| `parts[].scorePartId`     | uuid    | ✓    | `ScorePart.scorePartId`                                                                                                                      |
+| `parts[].name`            | string  | ✓    | `ScorePart.partName`. 워커는 MusicXML `part-name`과 대조할 수 있다(맞지 않아도 실패하지 않는다)                                              |
+| `output.bucket`, `prefix` | string  | ✓    | 결과를 쓸 위치. `prefix`는 `/`로 끝나고 시도마다 다르다                                                                                      |
+| `mode`                    | enum    | ✓    | `RESTORE`(복원 경로) 또는 `DIRECT`(바로 경로). 백엔드는 `RESTORE`면 복원 큐에, `DIRECT`면 인식 큐에 발행한다                                 |
+| `restoration`             | object  |      | 복원 워커만 넣는다 (§5.6). 백엔드는 넣지 않는다                                                                                              |
 
 경로는 백엔드 설정으로 정한다. 사용자가 업로드할 때 고르게 할지는 정하지 않았다 (§10 Q13). 워커는 자기 큐와 `mode`가 맞지 않는 메시지(복원 큐의 `DIRECT`, 인식 큐의 `payload.restoration` 없는 `RESTORE`)를 `invalid_request`로 끝낸다.
 
@@ -560,15 +560,15 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 
 최상위:
 
-| 필드                  | 타입    | 필수 | 내용                                              |
-| --------------------- | ------- | ---- | ------------------------------------------------- |
-| `jobId`, `versionId`  | uuid    | ✓    | 요청의 값. 백엔드가 이벤트의 값과 같은지 확인한다 |
-| `pages[]`             | array   | ✓    | 원본 파일별 픽셀 크기. 모든 좌표의 기준이다       |
-| `parts[]`             | array   | ✓    | MusicXML `part-list` 순서. 1개 이상               |
-| `parts[].partIndex`   | integer | ✓    | 0부터                                             |
-| `parts[].scorePartId` | uuid    | ✓    | 요청 `payload.parts`에서 같은 `partIndex`의 값    |
-| `parts[].name`        | string? |      | MusicXML `part-name`. 없으면 `null`               |
-| `parts[].measures[]`  | array   | ✓    | 문서 순서                                         |
+| 필드                  | 타입    | 필수 | 내용                                                                                                                                                                                                                     |
+| --------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jobId`, `versionId`  | uuid    | ✓    | 요청의 값. 백엔드가 이벤트의 값과 같은지 확인한다                                                                                                                                                                        |
+| `pages[]`             | array   | ✓    | 원본 파일별 픽셀 크기. 모든 좌표의 기준이다                                                                                                                                                                              |
+| `parts[]`             | array   | ✓    | MusicXML `part-list` 순서. 1개 이상                                                                                                                                                                                      |
+| `parts[].partIndex`   | integer | ✓    | 0부터                                                                                                                                                                                                                    |
+| `parts[].scorePartId` | uuid    | ✓    | 이 파트가 대응하는 요청 `payload.parts`의 `scorePartId`. 기본은 같은 `partIndex`의 값이고, 워커가 MusicXML `part-name`과 요청 `name`을 대조해 다른 파트로 정할 수 있다. 백엔드는 `partIndex`가 아니라 이 값으로 적재한다 |
+| `parts[].name`        | string? |      | MusicXML `part-name`. 없으면 `null`                                                                                                                                                                                      |
+| `parts[].measures[]`  | array   | ✓    | 문서 순서                                                                                                                                                                                                                |
 
 마디 (`Measure`로 적재):
 
