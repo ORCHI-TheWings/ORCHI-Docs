@@ -410,6 +410,8 @@ sequenceDiagram
 | `worker_crash_loop`      | 복원·인식        | ✓      | 같은 메시지를 수신 한도보다 많이 받았다 (§6.3)                                     |
 | `timeout`                | 백엔드           | ✓      | `RUNNING`이 시간 한도 T를 넘겼다                                                   |
 | `result_invalid`         | 백엔드           | ✗      | `notation.json`이 없거나 형식·개수 검증에 실패했다                                 |
+| `version_discarded`      | 백엔드           | ✗      | 초안 폐기나 그룹 삭제로 버전이 `DISCARDED`가 되어 진행 중이던 작업을 끝냈다 (§6.4) |
+| `version_superseded`     | 백엔드           | ✗      | 배포로 버전이 `SUPERSEDED`가 되어 진행 중이던 `RECOGNITION` 작업을 끝냈다 (§6.4)   |
 
 재시도 가능한 오류가 3번째 시도에서 나면 그 코드가 최종 `errorCode`가 된다.
 
@@ -703,6 +705,15 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 | `FAILED`, `retryable: true`  | `attempt < 3`이면 `QUEUED`로 되돌리고 다음 시도를 지연 발행한다. `attempt = 3`이면 `FAILED`와 `errorCode`를 기록한다                                             |
 
 처리가 끝나면 이벤트 메시지를 지운다. 트랜잭션이 실패하면 지우지 않고 다시 받는다.
+
+버전이 닫힐 때의 작업 정리: 백엔드는 버전 상태를 바꾸기 전에 그 버전의 작업 행을 잠그고 끝낸다. 그래서 이미 들어온 결과는 버전이 닫히기 전에 적재되거나, 작업이 먼저 끝나 결과가 위 표의 "`SUCCEEDED` · `FAILED`: 무시"로 버려진다. 워커는 취소 통지를 받지 않는다. 처리 중이던 시도는 끝까지 실행되고, 그 이벤트와 결과 객체는 무시된다(객체는 보관 삭제가 작업 접두사째 지운다).
+
+| 버전 변화                          | 끝내는 작업                      | `errorCode`          |
+| ---------------------------------- | -------------------------------- | -------------------- |
+| 초안 폐기, 그룹 삭제 → `DISCARDED` | `QUEUED`·`RUNNING` 작업 모두     | `version_discarded`  |
+| 새 버전 배포로 대체 → `SUPERSEDED` | `QUEUED`·`RUNNING` `RECOGNITION` | `version_superseded` |
+
+결과를 적재할 때 버전이 `DRAFT`·`ACTIVE`가 아니면 `FAILED result_invalid`다.
 
 감시 스케줄러:
 
