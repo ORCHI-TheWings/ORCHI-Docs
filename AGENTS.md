@@ -96,3 +96,13 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 | `architecture/orci-architecture-explainer.html`     | 백엔드·AI 아키텍처 설명서. 빌드 결과물이므로 직접 고치지 않는다      |
 | `architecture/orci-architecture-explainer.src.html` | 설명서 원본                                                          |
 | `architecture/explainer-diagrams/`                  | 설명서 도식 fig02–fig11과 빌드 스크립트 `assemble.py`(원본 → 결과물) |
+
+#### `architecture/orci-be2ai/`: 백엔드 ↔ AI 워커 연동 (경로는 이 폴더 기준)
+
+| 경로                 | 내용                                                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ai-backend-spec.md` | AI 서버 연동 명세 초안(계약 2). 큐 메시지, 결과 파일 형식, 재시도 규칙, 파이프라인 인터페이스                            |
+| `ai-backend-mvp.md`  | MVP 구성. 복원 없이 인식 워커와 큐 2개만 쓰는 범위                                                                       |
+| `index.html`         | 명세 설명 가이드. 아키텍처, 처리 흐름, 작업 상태, 데이터 타입 클래스 다이어그램. 빌드 결과물이므로 직접 고치지 않는다    |
+| `diagrams/`          | 가이드 도식의 SVG 사본. 빌드 결과물                                                                                      |
+| `scripts/`           | 가이드 빌드 스크립트. `python3 scripts/build.py`가 두 명세와 `index.template.html`로 `index.html`과 `diagrams/`를 만든다 |
