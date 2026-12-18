@@ -834,7 +834,7 @@ def fig_message_classes():
     f = Fig("be2ai-09-message-types", 1040, 1156,
             "메시지 데이터 타입: JobRequest와 JobEvent",
             "복원 큐와 인식 큐의 메시지 JobRequest는 schemaVersion, jobId, jobType, versionId, attempt, requestedAt, "
-            "payload를 가진다. jobType이 RECOGNITION이면 payload는 RecognitionInput이고 sources 배열, mode(RESTORE 또는 "
+            "payload를 가진다. jobType이 RECOGNITION이면 payload는 RecognitionInput이고 sources 배열, parts 배열(partIndex, scorePartId, name), mode(RESTORE 또는 "
             "DIRECT), output, 필수가 아닌 restoration을 가진다. restoration은 복원 경로에서 복원 워커만 넣고 startedAt, "
             "original, image, engine, version, applied, scale, durationMs를 가진다. 이벤트 큐 메시지 JobEvent는 eventType "
             "STARTED·SUCCEEDED·FAILED와 요청의 jobId, jobType, versionId, attempt, 그리고 workerVersion, startedAt, "
@@ -855,7 +855,8 @@ def fig_message_classes():
                       stereo="enumeration", enum=True)
     f.path(f"M264 {jr['jobType']} H304", dash=DASH)
     ri, ri_h = class_box(f, 48, 368, 216, "RecognitionInput", [
-        ("sources", "array", "✓"), ("mode", "enum", "✓"), ("output", "object", "✓"), ("restoration", "object", "")],
+        ("sources", "array", "✓"), ("parts", "array", "✓"), ("mode", "enum", "✓"), ("output", "object", "✓"),
+        ("restoration", "object", "")],
         stereo="`payload` · `RECOGNITION`")
     md, _ = class_box(f, 304, 300, 176, "mode", ["RESTORE", "DIRECT"], stereo="enumeration", enum=True,
                       note=["`RESTORE`: 복원 큐에 발행", "`DIRECT`: 인식 큐에 발행"])
@@ -936,7 +937,7 @@ def fig_result_classes():
             "image(original, processed, scale), stages 배열(name, engine, version, applied, durationMs), 선택 필드 layout "
             "배열을 가진다. "
             "layout 항목은 xmlId, processed 이미지 픽셀 bbox, confidence를 가진다. notation.json은 jobId, versionId, "
-            "pages 배열, parts 배열을 가진다. 파트는 partIndex, name, measures를, 마디는 stableKey, displayNumber, "
+            "pages 배열, parts 배열을 가진다. 파트는 partIndex, 요청에서 받은 scorePartId, name, measures를, 마디는 stableKey, displayNumber, "
             "playOrder, sourcePosition, elements를, 요소는 stableKey, elementType, beatOffset, duration, valuePayload, "
             "sourcePosition, recognitionStatus, confidence를 가진다. sourcePosition은 fileOrder와 원본 이미지 픽셀 "
             "bbox를 가지며 bbox는 null일 수 있다.")
@@ -979,7 +980,8 @@ def fig_result_classes():
         ("height", "number", "–")], note=["원본 파일별 픽셀 크기 · 모든 좌표의 기준"])
     has(f, f"M600 {120 + nt_h} V296", 0, 0, 0, 0)
     pt, pt_h = class_box(f, 784, 192, 216, "parts[]", [
-        ("partIndex", "integer", "✓"), ("name", "string?", ""), ("measures", "array", "✓")])
+        ("partIndex", "integer", "✓"), ("scorePartId", "uuid", "✓"), ("name", "string?", ""),
+        ("measures", "array", "✓")])
     has(f, f"M760 {nt['parts']} H784", 0, 0, 0, 0)
     f.rich(1000, 192 + pt_h + 18, "MusicXML `part-list` 순서 · 1개 이상", size=12, weight=400, fill=MUTED,
            anchor="end")

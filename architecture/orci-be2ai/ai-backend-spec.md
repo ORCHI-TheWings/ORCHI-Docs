@@ -255,6 +255,13 @@ sequenceDiagram
         "byteSize": 3481223
       }
     ],
+    "parts": [
+      {
+        "partIndex": 0,
+        "scorePartId": "019403a0-55e1-7c3b-a0d2-4f8e6b1c2d90",
+        "name": "Flute"
+      }
+    ],
     "output": {
       "bucket": "orci",
       "prefix": "recognition/019403a1-11aa-7d55-8c22-6a0b7e9f4c10/019403a2-7c1e-7b3a-9f10-2f6f0c1d8e01/1/"
@@ -275,17 +282,21 @@ sequenceDiagram
 
 `RecognitionInput`:
 
-| 필드                      | 타입    | 필수 | 내용                                                                                                         |
-| ------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------ |
-| `sources`                 | array   | ✓    | 원본 파일. `fileOrder` 오름차순. 계약 2에서는 길이가 정확히 1이다                                            |
-| `sources[].fileId`        | uuid    | ✓    | `ScoreFile.fileId`                                                                                           |
-| `sources[].fileOrder`     | integer | ✓    | `ScoreFile.fileOrder`                                                                                        |
-| `sources[].bucket`, `key` | string  | ✓    | 원본 객체. `key`는 `ScoreFile.fileUri`(불변 최종 키)                                                         |
-| `sources[].contentType`   | string  | ✓    | `image/jpeg` 또는 `image/png`                                                                                |
-| `sources[].byteSize`      | integer | ✓    | 등록 때 검증한 크기                                                                                          |
-| `output.bucket`, `prefix` | string  | ✓    | 결과를 쓸 위치. `prefix`는 `/`로 끝나고 시도마다 다르다                                                      |
-| `mode`                    | enum    | ✓    | `RESTORE`(복원 경로) 또는 `DIRECT`(바로 경로). 백엔드는 `RESTORE`면 복원 큐에, `DIRECT`면 인식 큐에 발행한다 |
-| `restoration`             | object  |      | 복원 워커만 넣는다 (§5.6). 백엔드는 넣지 않는다                                                              |
+| 필드                      | 타입    | 필수 | 내용                                                                                                                                         |
+| ------------------------- | ------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sources`                 | array   | ✓    | 원본 파일. `fileOrder` 오름차순. 계약 2에서는 길이가 정확히 1이다                                                                            |
+| `sources[].fileId`        | uuid    | ✓    | `ScoreFile.fileId`                                                                                                                           |
+| `sources[].fileOrder`     | integer | ✓    | `ScoreFile.fileOrder`                                                                                                                        |
+| `sources[].bucket`, `key` | string  | ✓    | 원본 객체. `key`는 `ScoreFile.fileUri`(불변 최종 키)                                                                                         |
+| `sources[].contentType`   | string  | ✓    | `image/jpeg` 또는 `image/png`                                                                                                                |
+| `sources[].byteSize`      | integer | ✓    | 등록 때 검증한 크기                                                                                                                          |
+| `parts`                   | array   | ✓    | 악보의 `ScorePart` 전부, 생성 순서(ID 오름차순). 1개 이상. 워커는 인식한 각 파트에 이 목록의 `scorePartId` 하나를 붙여 결과로 돌려준다(§5.5) |
+| `parts[].partIndex`       | integer | ✓    | 0부터                                                                                                                                        |
+| `parts[].scorePartId`     | uuid    | ✓    | `ScorePart.scorePartId`                                                                                                                      |
+| `parts[].name`            | string  | ✓    | `ScorePart.partName`. 워커는 MusicXML `part-name`과 대조할 수 있다(맞지 않아도 실패하지 않는다)                                              |
+| `output.bucket`, `prefix` | string  | ✓    | 결과를 쓸 위치. `prefix`는 `/`로 끝나고 시도마다 다르다                                                                                      |
+| `mode`                    | enum    | ✓    | `RESTORE`(복원 경로) 또는 `DIRECT`(바로 경로). 백엔드는 `RESTORE`면 복원 큐에, `DIRECT`면 인식 큐에 발행한다                                 |
+| `restoration`             | object  |      | 복원 워커만 넣는다 (§5.6). 백엔드는 넣지 않는다                                                                                              |
 
 경로는 백엔드 설정으로 정한다. 사용자가 업로드할 때 고르게 할지는 정하지 않았다 (§10 Q13). 워커는 자기 큐와 `mode`가 맞지 않는 메시지(복원 큐의 `DIRECT`, 인식 큐의 `payload.restoration` 없는 `RESTORE`)를 `invalid_request`로 끝낸다.
 
@@ -410,6 +421,8 @@ sequenceDiagram
 | `worker_crash_loop`      | 복원·인식        | ✓      | 같은 메시지를 수신 한도보다 많이 받았다 (§6.3)                                     |
 | `timeout`                | 백엔드           | ✓      | `RUNNING`이 시간 한도 T를 넘겼다                                                   |
 | `result_invalid`         | 백엔드           | ✗      | `notation.json`이 없거나 형식·개수 검증에 실패했다                                 |
+| `version_discarded`      | 백엔드           | ✗      | 초안 폐기나 그룹 삭제로 버전이 `DISCARDED`가 되어 진행 중이던 작업을 끝냈다 (§6.4) |
+| `version_superseded`     | 백엔드           | ✗      | 배포로 버전이 `SUPERSEDED`가 되어 진행 중이던 `RECOGNITION` 작업을 끝냈다 (§6.4)   |
 
 재시도 가능한 오류가 3번째 시도에서 나면 그 코드가 최종 `errorCode`가 된다.
 
@@ -489,6 +502,7 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
   "parts": [
     {
       "partIndex": 0,
+      "scorePartId": "019403a0-55e1-7c3b-a0d2-4f8e6b1c2d90",
       "name": "Flute",
       "measures": [
         {
@@ -546,14 +560,15 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 
 최상위:
 
-| 필드                 | 타입    | 필수 | 내용                                              |
-| -------------------- | ------- | ---- | ------------------------------------------------- |
-| `jobId`, `versionId` | uuid    | ✓    | 요청의 값. 백엔드가 이벤트의 값과 같은지 확인한다 |
-| `pages[]`            | array   | ✓    | 원본 파일별 픽셀 크기. 모든 좌표의 기준이다       |
-| `parts[]`            | array   | ✓    | MusicXML `part-list` 순서. 1개 이상               |
-| `parts[].partIndex`  | integer | ✓    | 0부터                                             |
-| `parts[].name`       | string? |      | MusicXML `part-name`. 없으면 `null`               |
-| `parts[].measures[]` | array   | ✓    | 문서 순서                                         |
+| 필드                  | 타입    | 필수 | 내용                                                                                                                                                                                                                     |
+| --------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jobId`, `versionId`  | uuid    | ✓    | 요청의 값. 백엔드가 이벤트의 값과 같은지 확인한다                                                                                                                                                                        |
+| `pages[]`             | array   | ✓    | 원본 파일별 픽셀 크기. 모든 좌표의 기준이다                                                                                                                                                                              |
+| `parts[]`             | array   | ✓    | MusicXML `part-list` 순서. 1개 이상                                                                                                                                                                                      |
+| `parts[].partIndex`   | integer | ✓    | 0부터                                                                                                                                                                                                                    |
+| `parts[].scorePartId` | uuid    | ✓    | 이 파트가 대응하는 요청 `payload.parts`의 `scorePartId`. 기본은 같은 `partIndex`의 값이고, 워커가 MusicXML `part-name`과 요청 `name`을 대조해 다른 파트로 정할 수 있다. 백엔드는 `partIndex`가 아니라 이 값으로 적재한다 |
+| `parts[].name`        | string? |      | MusicXML `part-name`. 없으면 `null`                                                                                                                                                                                      |
+| `parts[].measures[]`  | array   | ✓    | 문서 순서                                                                                                                                                                                                                |
 
 마디 (`Measure`로 적재):
 
@@ -704,6 +719,15 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 
 처리가 끝나면 이벤트 메시지를 지운다. 트랜잭션이 실패하면 지우지 않고 다시 받는다.
 
+버전이 닫힐 때의 작업 정리: 백엔드는 버전 상태를 바꾸기 전에 그 버전의 작업 행을 잠그고 끝낸다. 그래서 이미 들어온 결과는 버전이 닫히기 전에 적재되거나, 작업이 먼저 끝나 결과가 위 표의 "`SUCCEEDED` · `FAILED`: 무시"로 버려진다. 워커는 취소 통지를 받지 않는다. 처리 중이던 시도는 끝까지 실행되고, 그 이벤트와 결과 객체는 무시된다(객체는 보관 삭제가 작업 접두사째 지운다).
+
+| 버전 변화                          | 끝내는 작업                      | `errorCode`          |
+| ---------------------------------- | -------------------------------- | -------------------- |
+| 초안 폐기, 그룹 삭제 → `DISCARDED` | `QUEUED`·`RUNNING` 작업 모두     | `version_discarded`  |
+| 새 버전 배포로 대체 → `SUPERSEDED` | `QUEUED`·`RUNNING` `RECOGNITION` | `version_superseded` |
+
+결과를 적재할 때 버전이 `DRAFT`·`ACTIVE`가 아니면 `FAILED result_invalid`다.
+
 감시 스케줄러:
 
 | 조건                                                            | 처리                                                     |
@@ -740,7 +764,7 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 1. `notation.json`의 `sha256`과 `byteSize`가 이벤트와 같은지 확인한다.
 2. `jobId`, `versionId`가 작업과 같은지, 마디·요소·불확실 요소 수가 `summary`와 같은지 확인한다.
 3. `stableKey`가 파트 안에서(마디), 버전 안에서(요소) 겹치지 않는지, `usr-`로 시작하지 않는지 확인한다.
-4. `parts[]`를 그 악보의 `ScorePart`에 대응시킨다. 생성 순서대로 `partIndex`와 맞춘다. 개수가 다를 때의 규칙은 정하지 않았다 (§10 Q3).
+4. `parts[]`를 `parts[].scorePartId`로 그 악보의 `ScorePart`에 대응시킨다. 모든 `scorePartId`가 그 악보의 파트이고 서로 다르며, 개수가 악보의 파트 수와 같아야 한다. 어긋나면 `result_invalid` (§10 Q3).
 5. 마디와 요소를 넣는다. `measureId`, `elementId`는 백엔드가 만든다. `isExcluded`는 `false`다.
 
 하나라도 실패하면 아무것도 넣지 않고 `FAILED result_invalid`로 끝낸다. 재시도하지 않는다. 같은 입력이면 같은 결과가 나오기 때문이다.
@@ -865,21 +889,21 @@ class StageInputError(Exception):
 
 ## 10. 정하지 않은 것
 
-| #   | 질문                                                                                                                                    | 누구와                                                           | 정해지기 전 동작                                                                             |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Q1  | 파이프라인이 요소별 위치와 신뢰도(`layout`)를 낼 수 있는가                                                                              | AI 파트                                                          | `bbox: null`, `confidence: null`. `UNCERTAIN`은 박자 검사로만 나온다                         |
-| Q2  | `UNCERTAIN` 기준값                                                                                                                      | AI 파트                                                          | 실제 악보로 측정한 뒤 정한다                                                                 |
-| Q3  | 인식한 파트 수와 `ScorePart` 수가 다를 때                                                                                               | 문서 저장소                                                      | 정하지 않았다. 후보: `result_invalid`로 실패, 또는 부족한 `ScorePart`를 백엔드가 만든다      |
-| Q4  | 도돌이표·반복 기호를 `playOrder`에 반영할지                                                                                             | AI 파트, 앱                                                      | 문서 순서                                                                                    |
-| Q5  | `valuePayload` 형식과 `SYMBOL` 종류 목록                                                                                                | 문서 저장소 (DEC-18), 앱                                         | §5.5 초안                                                                                    |
-| Q6  | T의 실제 값과 기준. T에는 인식 큐에서 기다린 시간과 인식 단계 재시도가 들어간다. 단계별로 재려면 진행 이벤트를 추가해야 한다            | 서빙 담당. AI 파트의 복원·인식 단계 처리 시간 실험 결과로 정한다 | 작업 전체 기준 10분                                                                          |
-| Q7  | PDF, HEIC, 여러 장 입력 시점                                                                                                            | AI 파트                                                          | 지원하지 않는다                                                                              |
-| Q8  | `ACCOMPANIMENT`, `PDF_EXPORT`의 `payload`와 `result`                                                                                    | AI 파트                                                          | 정하지 않았다. 작업은 `QUEUED`에 머문다                                                      |
-| Q9  | 마디 `sourcePosition`을 `Measure`에 저장할지                                                                                            | 문서 저장소                                                      | 저장하지 않는다                                                                              |
-| Q10 | 워커 수 N, M                                                                                                                            | 서빙 담당. AI 파트가 잰 처리 시간과 GPU 메모리로 정한다          | 임시 N = 1, M = 2                                                                            |
-| Q11 | 복원 경로에서 인식이 단계 한도까지 실패했을 때 다음 시도를 어떻게 보낼지. 후보: 복원 경로로 그대로 다시 보낸다, 바로 경로로 바꿔 보낸다 | AI 파트 (복원본과 원본의 인식 정확도 실험)                       | 복원 경로로 그대로 다시 보낸다                                                               |
-| Q12 | `restored.png`를 작업이 끝난 뒤에도 둘지                                                                                                | 서빙 담당                                                        | 결과와 함께 두고 14일 보관 규칙을 따른다                                                     |
-| Q13 | 경로를 누가 고르는지. 후보: 백엔드 설정 하나, 사용자가 업로드할 때 선택, 이미지 품질을 보고 자동 선택                                   | 문서 저장소, AI 파트                                             | 백엔드 설정 하나. MVP는 `DIRECT`                                                             |
-| Q15 | 복원 이미지를 Object Storage 대신 AI 서버 로컬 디스크에 둘지                                                                            | 서빙 담당                                                        | Object Storage에 둔다                                                                        |
-| Q16 | 도메인 이름. 큐 주소 `queue.<도메인>`과 Object Storage 외부 주소 `storage.<도메인>`에 쓴다                                              | 서빙 담당                                                        | 문서는 `<도메인>`으로 적는다. 주소는 설정값이라(§7.5, §9) 코드는 도메인 이름에 매이지 않는다 |
-| Q17 | 백엔드 서버의 고정 공인 IP. 프록시의 허용 목록에 넣는다                                                                                 | 서빙 담당                                                        | 고정할 예정이다. 고정할 수 없으면 두 서버를 WireGuard로 묶는다 (§3.4)                        |
+| #   | 질문                                                                                                                                    | 누구와                                                           | 정해지기 전 동작                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Q1  | 파이프라인이 요소별 위치와 신뢰도(`layout`)를 낼 수 있는가                                                                              | AI 파트                                                          | `bbox: null`, `confidence: null`. `UNCERTAIN`은 박자 검사로만 나온다                           |
+| Q2  | `UNCERTAIN` 기준값                                                                                                                      | AI 파트                                                          | 실제 악보로 측정한 뒤 정한다                                                                   |
+| Q3  | 인식한 파트 수와 `ScorePart` 수가 다를 때                                                                                               | 문서 저장소                                                      | `result_invalid`로 실패한다. 대응은 요청에 보낸 `scorePartId`로 한다(백엔드 계획 결정 DL-0008) |
+| Q4  | 도돌이표·반복 기호를 `playOrder`에 반영할지                                                                                             | AI 파트, 앱                                                      | 문서 순서                                                                                      |
+| Q5  | `valuePayload` 형식과 `SYMBOL` 종류 목록                                                                                                | 문서 저장소 (DEC-18), 앱                                         | §5.5 초안                                                                                      |
+| Q6  | T의 실제 값과 기준. T에는 인식 큐에서 기다린 시간과 인식 단계 재시도가 들어간다. 단계별로 재려면 진행 이벤트를 추가해야 한다            | 서빙 담당. AI 파트의 복원·인식 단계 처리 시간 실험 결과로 정한다 | 작업 전체 기준 10분                                                                            |
+| Q7  | PDF, HEIC, 여러 장 입력 시점                                                                                                            | AI 파트                                                          | 지원하지 않는다                                                                                |
+| Q8  | `ACCOMPANIMENT`, `PDF_EXPORT`의 `payload`와 `result`                                                                                    | AI 파트                                                          | 정하지 않았다. 작업은 `QUEUED`에 머문다                                                        |
+| Q9  | 마디 `sourcePosition`을 `Measure`에 저장할지                                                                                            | 문서 저장소                                                      | 저장하지 않는다                                                                                |
+| Q10 | 워커 수 N, M                                                                                                                            | 서빙 담당. AI 파트가 잰 처리 시간과 GPU 메모리로 정한다          | 임시 N = 1, M = 2                                                                              |
+| Q11 | 복원 경로에서 인식이 단계 한도까지 실패했을 때 다음 시도를 어떻게 보낼지. 후보: 복원 경로로 그대로 다시 보낸다, 바로 경로로 바꿔 보낸다 | AI 파트 (복원본과 원본의 인식 정확도 실험)                       | 복원 경로로 그대로 다시 보낸다                                                                 |
+| Q12 | `restored.png`를 작업이 끝난 뒤에도 둘지                                                                                                | 서빙 담당                                                        | 결과와 함께 두고 14일 보관 규칙을 따른다                                                       |
+| Q13 | 경로를 누가 고르는지. 후보: 백엔드 설정 하나, 사용자가 업로드할 때 선택, 이미지 품질을 보고 자동 선택                                   | 문서 저장소, AI 파트                                             | 백엔드 설정 하나. MVP는 `DIRECT`                                                               |
+| Q15 | 복원 이미지를 Object Storage 대신 AI 서버 로컬 디스크에 둘지                                                                            | 서빙 담당                                                        | Object Storage에 둔다                                                                          |
+| Q16 | 도메인 이름. 큐 주소 `queue.<도메인>`과 Object Storage 외부 주소 `storage.<도메인>`에 쓴다                                              | 서빙 담당                                                        | 문서는 `<도메인>`으로 적는다. 주소는 설정값이라(§7.5, §9) 코드는 도메인 이름에 매이지 않는다   |
+| Q17 | 백엔드 서버의 고정 공인 IP. 프록시의 허용 목록에 넣는다                                                                                 | 서빙 담당                                                        | 고정할 예정이다. 고정할 수 없으면 두 서버를 WireGuard로 묶는다 (§3.4)                          |
