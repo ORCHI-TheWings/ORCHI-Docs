@@ -1,0 +1,618 @@
+{
+ "score": "ode_to_joy_G (16 bars)",
+ "range": {
+  "fromMeasure": 5,
+  "toMeasure": 12
+ },
+ "bpm": 100,
+ "beatSeconds": 0.6,
+ "totalSeconds": 19.2,
+ "countInSeconds": 2.4,
+ "tuningA4": 440,
+ "expected": [
+  {
+   "measure": 5,
+   "beat": 1.0,
+   "pitch": "B4",
+   "start": 0.0,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 5,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 0.6,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 5,
+   "beat": 3.0,
+   "pitch": "C5",
+   "start": 1.2,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 5,
+   "beat": 4.0,
+   "pitch": "D5",
+   "start": 1.8,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 6,
+   "beat": 1.0,
+   "pitch": "D5",
+   "start": 2.4,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 6,
+   "beat": 2.0,
+   "pitch": "C5",
+   "start": 3.0,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 6,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 3.6,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 6,
+   "beat": 4.0,
+   "pitch": "A4",
+   "start": 4.2,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 7,
+   "beat": 1.0,
+   "pitch": "G4",
+   "start": 4.8,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 7,
+   "beat": 2.0,
+   "pitch": "G4",
+   "start": 5.4,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 7,
+   "beat": 3.0,
+   "pitch": "A4",
+   "start": 6.0,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 7,
+   "beat": 4.0,
+   "pitch": "B4",
+   "start": 6.6,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 8,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 7.2,
+   "dur": 0.9,
+   "staccato": false
+  },
+  {
+   "measure": 8,
+   "beat": 2.5,
+   "pitch": "G4",
+   "start": 8.1,
+   "dur": 0.3,
+   "staccato": false
+  },
+  {
+   "measure": 8,
+   "beat": 3.0,
+   "pitch": "G4",
+   "start": 8.4,
+   "dur": 1.2,
+   "staccato": false
+  },
+  {
+   "measure": 9,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 9.6,
+   "dur": 0.6,
+   "staccato": true
+  },
+  {
+   "measure": 9,
+   "beat": 2.0,
+   "pitch": "A4",
+   "start": 10.2,
+   "dur": 0.6,
+   "staccato": true
+  },
+  {
+   "measure": 9,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 10.8,
+   "dur": 0.6,
+   "staccato": true
+  },
+  {
+   "measure": 9,
+   "beat": 4.0,
+   "pitch": "G4",
+   "start": 11.4,
+   "dur": 0.6,
+   "staccato": true
+  },
+  {
+   "measure": 10,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 12.0,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 10,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 12.6,
+   "dur": 0.3,
+   "staccato": false
+  },
+  {
+   "measure": 10,
+   "beat": 2.5,
+   "pitch": "C5",
+   "start": 12.9,
+   "dur": 0.3,
+   "staccato": false
+  },
+  {
+   "measure": 10,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 13.2,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 10,
+   "beat": 4.0,
+   "pitch": "G4",
+   "start": 13.8,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 11,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 14.4,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 11,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 15.0,
+   "dur": 0.3,
+   "staccato": false
+  },
+  {
+   "measure": 11,
+   "beat": 2.5,
+   "pitch": "C5",
+   "start": 15.3,
+   "dur": 0.3,
+   "staccato": false
+  },
+  {
+   "measure": 11,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 15.6,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 11,
+   "beat": 4.0,
+   "pitch": "A4",
+   "start": 16.2,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 12,
+   "beat": 1.0,
+   "pitch": "G4",
+   "start": 16.8,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 12,
+   "beat": 2.0,
+   "pitch": "A4",
+   "start": 17.4,
+   "dur": 0.6,
+   "staccato": false
+  },
+  {
+   "measure": 12,
+   "beat": 3.0,
+   "pitch": "D4",
+   "start": 18.0,
+   "dur": 1.2,
+   "staccato": false
+  }
+ ],
+ "played_errors": [
+  {
+   "measure": 5,
+   "beat": 1.0,
+   "pitch": "B4",
+   "start": 0.0,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 5,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 0.6,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 5,
+   "beat": 3.0,
+   "pitch": "C5",
+   "start": 1.2,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "C5"
+  },
+  {
+   "measure": 5,
+   "beat": 4.0,
+   "pitch": "D5",
+   "start": 1.8,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "D5"
+  },
+  {
+   "measure": 6,
+   "beat": 1.0,
+   "pitch": "D5",
+   "start": 2.4,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "D5"
+  },
+  {
+   "measure": 6,
+   "beat": 2.0,
+   "pitch": "C5",
+   "start": 3.0,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "C5"
+  },
+  {
+   "measure": 6,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 3.6,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "C#5"
+  },
+  {
+   "measure": 6,
+   "beat": 4.0,
+   "pitch": "A4",
+   "start": 4.2,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 7,
+   "beat": 1.0,
+   "pitch": "G4",
+   "start": 4.8,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 7,
+   "beat": 2.0,
+   "pitch": "G4",
+   "start": 5.4,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 7,
+   "beat": 3.0,
+   "pitch": "A4",
+   "start": 6.0,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 7,
+   "beat": 4.0,
+   "pitch": "B4",
+   "start": 6.6,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "B4",
+   "cents": -45
+  },
+  {
+   "measure": 8,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 7.2,
+   "dur": 0.9,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 8,
+   "beat": 2.5,
+   "pitch": "G4",
+   "start": 8.1,
+   "dur": 0.3,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 8,
+   "beat": 3.0,
+   "pitch": "G4",
+   "start": 8.4,
+   "dur": 1.2,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 9,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 9.6,
+   "dur": 0.6,
+   "staccato": true,
+   "play": "A4"
+  },
+  {
+   "measure": 9,
+   "beat": 2.0,
+   "pitch": "A4",
+   "start": 10.2,
+   "dur": 0.6,
+   "staccato": true,
+   "play": "A4"
+  },
+  {
+   "measure": 9,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 11.0,
+   "dur": 0.4,
+   "staccato": true,
+   "play": "B4"
+  },
+  {
+   "measure": 9,
+   "beat": 4.0,
+   "pitch": "G4",
+   "start": 11.4,
+   "dur": 0.6,
+   "staccato": true,
+   "play": "G4"
+  },
+  {
+   "measure": 10,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 12.0,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 10,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 12.6,
+   "dur": 0.3,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 10,
+   "beat": 2.5,
+   "pitch": "C5",
+   "start": 12.9,
+   "dur": 0.3,
+   "staccato": false,
+   "play": "C5"
+  },
+  {
+   "measure": 10,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 13.2,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 10,
+   "beat": 4.0,
+   "pitch": "G4",
+   "start": 13.8,
+   "dur": 0.45,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 11,
+   "beat": 1.0,
+   "pitch": "A4",
+   "start": 14.25,
+   "dur": 0.75,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 11,
+   "beat": 2.0,
+   "pitch": "B4",
+   "start": 15.0,
+   "dur": 0.3,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 11,
+   "beat": 2.5,
+   "pitch": "C5",
+   "start": 15.3,
+   "dur": 0.3,
+   "staccato": false,
+   "play": "C5"
+  },
+  {
+   "measure": 11,
+   "beat": 3.0,
+   "pitch": "B4",
+   "start": 15.6,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "B4"
+  },
+  {
+   "measure": 11,
+   "beat": 4.0,
+   "pitch": "A4",
+   "start": 16.2,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "A4",
+   "skip": true
+  },
+  {
+   "measure": 12,
+   "beat": 1.0,
+   "pitch": "G4",
+   "start": 16.8,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "G4"
+  },
+  {
+   "measure": 12,
+   "beat": 2.0,
+   "pitch": "A4",
+   "start": 17.4,
+   "dur": 0.6,
+   "staccato": false,
+   "play": "A4"
+  },
+  {
+   "measure": 12,
+   "beat": 3.0,
+   "pitch": "D4",
+   "start": 18.0,
+   "dur": 1.2,
+   "staccato": false,
+   "play": "E4"
+  }
+ ],
+ "errors": [
+  {
+   "no": 1,
+   "kind": "음정(틀린 음)",
+   "measure": 6,
+   "beat": 3,
+   "expected": "B4",
+   "played": "C#5 (+200센트)",
+   "time": 3.6
+  },
+  {
+   "no": 2,
+   "kind": "음정(낮게)",
+   "measure": 7,
+   "beat": 4,
+   "expected": "B4",
+   "played": "B4 −45센트",
+   "time": 6.6
+  },
+  {
+   "no": 3,
+   "kind": "박자(늦게)",
+   "measure": 9,
+   "beat": 3,
+   "expected": "10.8초",
+   "played": "0.20초 늦게(1/3박)",
+   "time": 11.0
+  },
+  {
+   "no": 4,
+   "kind": "박자(빠르게)",
+   "measure": 11,
+   "beat": 1,
+   "expected": "14.4초",
+   "played": "0.15초 빨리(1/4박)",
+   "time": 14.25
+  },
+  {
+   "no": 5,
+   "kind": "누락",
+   "measure": 11,
+   "beat": 4,
+   "expected": "A4",
+   "played": "연주하지 않음",
+   "time": 16.2
+  },
+  {
+   "no": 6,
+   "kind": "음정(틀린 음)",
+   "measure": 12,
+   "beat": 3,
+   "expected": "D4",
+   "played": "E4 (+200센트)",
+   "time": 18.0
+  }
+ ]
+}
