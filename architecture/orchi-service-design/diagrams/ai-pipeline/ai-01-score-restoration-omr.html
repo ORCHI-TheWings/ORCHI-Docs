@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>악보 복원 · 인식(파싱) 파이프라인 — ORCHI AI Pipeline 01</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;   /* paper */
+      --color-ink:     #222222;   /* ink */
+      --color-muted:   #6b6b6b;   /* muted */
+      --color-accent:  #454545;   /* accent */
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif:    'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+      text-wrap: balance;
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--color-muted);
+      text-wrap: pretty;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCHI / AI PIPELINE · 01</p>
+    <h1>악보 복원 · 인식(파싱) 파이프라인</h1>
+
+    <figure>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 288" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ai-01-score-restoration-omr-title ai-01-score-restoration-omr-desc">
+        <title id="ai-01-score-restoration-omr-title">악보 복원 · 인식(파싱) 파이프라인</title>
+        <desc id="ai-01-score-restoration-omr-desc">메시지 큐로 포맷해서 들어온 Req의 img가 복원 모델(Real-ESRGAN 흐림 개선과 바이레터럴 필터)에서 개선된 img가 되고, 악보 인식·파싱(OMR) 단계에서 기호 인식과 음계·박자 해석 정보를 담은 MusicXML로 만들어져 Res로 나가며, 프론트가 이를 렌더하고 메타 정보와 악보와 노래의 offset 정보가 기입되는 흐름.</desc>
+        <defs>
+          <marker id="ai-01-score-restoration-omr-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="ai-01-score-restoration-omr-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#454545"/></marker>
+          <marker id="ai-01-score-restoration-omr-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#222222"/></marker>
+        </defs>
+
+        <rect x="0" y="0" width="1200" height="288" fill="#f3f3f3"/>
+
+        <!-- Arrows first (behind nodes). Data lane rail y=48.5; process rail y=134. -->
+        <line x1="366" y1="48.5" x2="631" y2="48.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+        <line x1="704" y1="48.5" x2="895" y2="48.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+        <line x1="84" y1="134.5" x2="120" y2="134.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+        <line x1="168" y1="134.5" x2="248" y2="134.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+        <line x1="448" y1="134.5" x2="568" y2="134.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+        <!-- Accent hop: the recognition result leaves as MusicXML (Res) -->
+        <line x1="768" y1="134" x2="878" y2="134" stroke="#454545" stroke-width="2" marker-end="url(#ai-01-score-restoration-omr-arrow-accent)"/>
+        <!-- Dashed pointer (the sketch's down arrow) from the OMR step to its note -->
+        <line x1="668.5" y1="176" x2="668.5" y2="194" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#ai-01-score-restoration-omr-arrow)"/>
+
+        <!-- Data lane (the sketch's blue row, "데이터: img → 개선된 img → MusicXML"): type E; each item sits over the step that takes it in -->
+        <text data-type="E" x="331" y="52" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="end">데이터:</text>
+        <text data-type="E" x="348" y="52" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">img</text>
+        <text xml:space="preserve" x="668" y="52" text-anchor="middle"><tspan data-type="E" fill="#6b6b6b" font-size="12" font-weight="500" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif">개선된 </tspan><tspan data-type="E" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">img</tspan></text>
+        <text data-type="E" x="904" y="52" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">MusicXML</text>
+
+        <!-- Start node (UML initial node) with its Req label: type G -->
+        <text data-type="G" x="40" y="138" fill="#222222" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace">Req</text>
+        <circle cx="76" cy="134" r="7" fill="#222222"/>
+
+        <!-- <img>: a boxless data node on the process row, type E -->
+        <text data-type="E" x="144" y="138" fill="#6b6b6b" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">&lt;img&gt;</text>
+
+        <!-- Node 1: 복원 모델 (backend, step 1): D → A → B -->
+        <rect x="248.5" y="96.5" width="199" height="75" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text data-type="D" x="348" y="116" fill="#6b6b6b" font-size="8" font-weight="500" letter-spacing="0.96" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">STEP 1</text>
+        <text data-type="A" x="348" y="136" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">복원 모델</text>
+        <text data-type="B" x="348" y="156" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">화질 개선</text>
+
+        <!-- Node 2: 악보 인식·파싱 (focal, step 2): D → A → C, grey face so D and C take accent -->
+        <rect x="569" y="97" width="198" height="74" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text data-type="D" x="668" y="116" fill="#454545" font-size="8" font-weight="500" letter-spacing="0.96" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">STEP 2</text>
+        <text data-type="A" x="668" y="136" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악보 인식·파싱</text>
+        <text data-type="C" x="668" y="156" fill="#454545" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace" text-anchor="middle">OMR</text>
+
+        <!-- End node (UML activity final node) with MusicXML and its Res label -->
+        <circle cx="888" cy="134" r="8" fill="#f3f3f3" stroke="#222222" stroke-width="1.5"/>
+        <circle cx="888" cy="134" r="4" fill="#222222"/>
+        <text xml:space="preserve" x="904" y="138" fill="#222222" font-size="10" font-weight="500" font-family="'Noto Sans Mono', ui-monospace, monospace"><tspan data-type="E" fill="#6b6b6b">MusicXML</tspan> <tspan data-type="G">(Res)</tspan></text>
+
+        <!-- Notes hung under their targets, as in the sketch: type F (C for the model name) -->
+        <text data-type="F" x="144" y="164" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">&lt;메시지 큐로</text>
+        <text data-type="F" x="144" y="180" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">포맷해서 들어옴&gt;</text>
+
+        <text xml:space="preserve" x="348" y="196" text-anchor="middle"><tspan data-type="C" fill="#6b6b6b" font-size="10" font-weight="400" font-family="'Noto Sans Mono', ui-monospace, monospace">Real-ESRGAN</tspan><tspan data-type="F" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"> 흐림 개선</tspan></text>
+        <text data-type="F" x="348" y="212" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">+</text>
+        <text data-type="F" x="348" y="228" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">바이레터럴 필터</text>
+
+        <text data-type="F" x="668" y="212" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">(이 부분에서 MusicXML</text>
+        <text data-type="F" x="668" y="228" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">구성 시 기호 인식 + 음계·박자 해석</text>
+        <text data-type="F" x="668" y="244" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">정보도 들어가는 거임)</text>
+
+        <text data-type="F" x="946" y="164" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">(얘를 프론트에서 렌더)</text>
+        <text data-type="F" x="946" y="180" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">+</text>
+        <text data-type="F" x="946" y="196" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">(메타 정보 기입 + 악보와 노래의 offset 정보)</text>
+      </svg>
+    </div>
+    <figcaption>●는 시작 노드(Req), ◉는 끝 노드(Res)이고, 회색 면에 굵은 테두리를 두른 상자는 핵심 공정, 굵은 화살표는 핵심 흐름이다.</figcaption>
+    </figure>
+  </div>
+</body>
+</html>

@@ -1,11 +1,11 @@
 # AGENTS.md
 
-ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드이자 색인이다.
+ORCHI-Docs(`ORCHI-TheWings/ORCHI-Docs`) 저장소의 에이전트용 가이드이자 색인이다.
 사람은 이 파일을 직접 고치지 않는다. 에이전트가 저장소 변경과 함께 갱신한다.
 
 ## 저장소 위치
 
-- 이 저장소의 루트는 각 파트 저장소(ORCI-Backend, ORCI-Frontend, ORCI-AI)의 `docs/` 경로다. 파트 저장소에서는 `docs/`에 이 저장소를 클론해서 쓴다.
+- 이 저장소의 루트는 각 파트 저장소(ORCHI-Backend, ORCHI-Frontend, ORCHI-AI)의 `docs/` 경로다. 파트 저장소에서는 `docs/`에 이 저장소를 클론해서 쓴다.
 - 이 문서의 경로는 모두 저장소 루트 기준이다. 파트 저장소 루트에서 보면 앞에 `docs/`가 붙는다.
 
 ## 읽기 규칙
@@ -63,15 +63,15 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 
 ### `planning/`: 서비스 기획
 
-| 경로                                       | 내용                                                         |
-| ------------------------------------------ | ------------------------------------------------------------ |
-| `planning/orci_functional_requirements.md` | 합주온 기능별 요구사항 명세서 v0.1 (2026-10-06)              |
-| `planning/orci_related_research_report.md` | 관련 연구 조사 보고서 v0.1 (2026-10-06)                      |
-| `planning/orci-points.md`                  | 차별화 후보와 유사 서비스 비교 (2026-10-12). 위 두 문서 기준 |
+| 경로                                        | 내용                                                         |
+| ------------------------------------------- | ------------------------------------------------------------ |
+| `planning/orchi_functional_requirements.md` | 합주온 기능별 요구사항 명세서 v0.1 (2026-10-06)              |
+| `planning/orchi_related_research_report.md` | 관련 연구 조사 보고서 v0.1 (2026-10-06)                      |
+| `planning/orchi-points.md`                  | 차별화 후보와 유사 서비스 비교 (2026-10-12). 위 두 문서 기준 |
 
 ### `architecture/`: 프로젝트 설계
 
-#### `architecture/orci-service-design/`: 서비스 설계 원본 (경로는 이 폴더 기준)
+#### `architecture/orchi-service-design/`: 서비스 설계 원본 (경로는 이 폴더 기준)
 
 | 경로                     | 내용                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,13 +91,13 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 
 #### 아키텍처 설명서
 
-| 경로                                                | 내용                                                                 |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| `architecture/orci-architecture-explainer.html`     | 백엔드·AI 아키텍처 설명서. 빌드 결과물이므로 직접 고치지 않는다      |
-| `architecture/orci-architecture-explainer.src.html` | 설명서 원본                                                          |
-| `architecture/explainer-diagrams/`                  | 설명서 도식 fig02–fig11과 빌드 스크립트 `assemble.py`(원본 → 결과물) |
+| 경로                                                 | 내용                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| `architecture/orchi-architecture-explainer.html`     | 백엔드·AI 아키텍처 설명서. 빌드 결과물이므로 직접 고치지 않는다      |
+| `architecture/orchi-architecture-explainer.src.html` | 설명서 원본                                                          |
+| `architecture/explainer-diagrams/`                   | 설명서 도식 fig02–fig11과 빌드 스크립트 `assemble.py`(원본 → 결과물) |
 
-#### `architecture/orci-be2ai/`: 백엔드 ↔ AI 워커 연동 (경로는 이 폴더 기준)
+#### `architecture/orchi-be2ai/`: 백엔드 ↔ AI 워커 연동 (경로는 이 폴더 기준)
 
 | 경로                 | 내용                                                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |

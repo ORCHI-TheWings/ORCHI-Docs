@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실시간 연주 판정 · 노이즈 처리 — ORCHI AI Pipeline 02</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f3f3f3;   /* paper */
+      --color-ink:     #222222;   /* ink */
+      --color-muted:   #6b6b6b;   /* muted */
+      --color-accent:  #454545;   /* accent */
+      --font-sans:     'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      --font-serif:    'Noto Serif', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+      --font-mono:     'Noto Sans Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .frame { max-width: 1200px; width: 100%; min-width: 0; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+      text-wrap: balance;
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: var(--color-muted);
+      text-wrap: pretty;
+    }
+
+    svg { width: 100%; min-width: 1200px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">ORCHI / AI PIPELINE · 02</p>
+    <h1>실시간 연주 판정&nbsp;· 노이즈 처리</h1>
+
+    <figure>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1200 308" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="ai-02-realtime-judgement-title ai-02-realtime-judgement-desc">
+        <title id="ai-02-realtime-judgement-title">실시간 연주 판정 · 노이즈 처리</title>
+        <desc id="ai-02-realtime-judgement-desc">마이크 입력이 노이즈 처리(주변 소음 측정, 잡음 필터)를 거친 뒤 pYIN 기반 알고리즘으로 주기·주파수에서 음·박자를 감지하고 악보 템포와 필터된 입력을 비교해 시간 t에 대한 피드백 결과를 만들고, 그 결과가 악보 피드백으로 실시간으로 악보에 렌더되는 흐름.</desc>
+        <defs>
+          <marker id="ai-02-realtime-judgement-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6b6b6b"/></marker>
+          <marker id="ai-02-realtime-judgement-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#454545"/></marker>
+          <marker id="ai-02-realtime-judgement-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#222222"/></marker>
+        </defs>
+
+        <rect x="0" y="0" width="1200" height="308" fill="#f3f3f3"/>
+
+        <!-- Arrows first (behind nodes). Top rail y=84.5; the result drops straight down, then runs right on y=216.5. -->
+        <line x1="160" y1="84.5" x2="280" y2="84.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-02-realtime-judgement-arrow)"/>
+        <line x1="520" y1="84.5" x2="640" y2="84.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-02-realtime-judgement-arrow)"/>
+        <!-- The one accent arrow: the judgement leaves the detector as the feedback result -->
+        <line x1="770" y1="128" x2="770" y2="182" stroke="#454545" stroke-width="2" marker-end="url(#ai-02-realtime-judgement-arrow-accent)"/>
+        <line x1="854" y1="216.5" x2="944" y2="216.5" stroke="#6b6b6b" stroke-width="1" marker-end="url(#ai-02-realtime-judgement-arrow)"/>
+        <!-- Dashed leader from the detector to the sketch's blue side note -->
+        <line x1="900" y1="76.5" x2="916" y2="76.5" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="3,2"/>
+
+        <!-- Node 1: 마이크 입력 (backend): A -->
+        <rect x="40.5" y="52.5" width="119" height="63" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text data-type="A" x="100" y="89" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">마이크 입력</text>
+
+        <!-- Node 2: 노이즈 처리 (backend): A → B -->
+        <rect x="280.5" y="50.5" width="239" height="67" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text data-type="A" x="400" y="80" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">노이즈 처리</text>
+        <text data-type="B" x="400" y="100" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">주변 소음 측정, 잡음 필터</text>
+
+        <!-- Node 3: 음·박자 감지 (focal): A → B; 2px outline on whole pixels, inset so the outer edge stays on the grid -->
+        <rect x="641" y="41" width="258" height="86" fill="#dedede" stroke="#454545" stroke-width="2"/>
+        <text data-type="A" x="770" y="70" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">주기·주파수로 음·박자 감지</text>
+        <text data-type="B" x="770" y="90" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">+</text>
+        <text data-type="B" x="770" y="110" fill="#222222" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악보 템포 − 필터된 입력</text>
+
+        <!-- Side note (the sketch's blue text): type F -->
+        <text data-type="F" x="980" y="72" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">(pYIN 기반 알고리즘)</text>
+        <text data-type="F" x="980" y="88" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">사용</text>
+
+        <!-- Node 4: 시간 t에 대한 피드백 결과 (ellipse kept from the sketch): A, two lines -->
+        <ellipse cx="770" cy="216" rx="84" ry="32" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text data-type="A" x="770" y="211" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">시간 t에 대한</text>
+        <text data-type="A" x="770" y="231" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">피드백 결과</text>
+
+        <!-- Node 5: 악보 피드백 (small box, as in the sketch): A, with its note below -->
+        <rect x="944.5" y="192.5" width="111" height="47" fill="#ffffff" stroke="#222222" stroke-width="1"/>
+        <text data-type="A" x="1000" y="221" fill="#222222" font-size="14" font-weight="700" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">악보 피드백</text>
+        <text data-type="F" x="1000" y="264" fill="#6b6b6b" font-size="12" font-weight="400" font-family="'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif" text-anchor="middle">(실시간으로 악보에 렌더됨)</text>
+      </svg>
+    </div>
+    <figcaption>회색 면에 굵은 테두리를 두른 상자는 핵심 공정, 굵은 화살표는 핵심 흐름이다.</figcaption>
+    </figure>
+  </div>
+</body>
+</html>
