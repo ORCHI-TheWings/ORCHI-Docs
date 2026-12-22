@@ -24,7 +24,7 @@ jobs:
         with:
           # --offline: only verify links to files inside this repository
           args: --offline --no-progress '**/*.md'
-          output: ${{ runner.temp }}/orci-links.md
+          output: ${{ runner.temp }}/orchi-links.md
           fail: true
       - uses: actions/setup-node@v5
         with:

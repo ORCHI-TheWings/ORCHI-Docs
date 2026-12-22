@@ -1,6 +1,6 @@
-# ORCI 문서 저장소 관리 가이드
+# ORCHI 문서 저장소 관리 가이드
 
-ORCI의 각 파트별 저장소에서, 프로젝트 공통 context에 필요한 문서들을 편리하게 공유하기 위해서 관리하는 문서용 저장소에요.
+ORCHI의 각 파트별 저장소에서, 프로젝트 공통 context에 필요한 문서들을 편리하게 공유하기 위해서 관리하는 문서용 저장소에요.
 
 ## 개요
 
@@ -44,25 +44,25 @@ docs/ (저장소 루트)
 
 ## 주요 문서
 
-| 문서                                                               | 내용                                         |
-| ------------------------------------------------------------------ | -------------------------------------------- |
-| [팀 협업 규칙](rules/team-workflow.md)                             | 브랜치, 커밋, PR, 리뷰, 병합 규칙            |
-| [코딩 스타일 가이드](rules/coding-style-guide.md)                  | 파트별 스타일 가이드, 포매터·린터, 실행 명령 |
-| [의사결정 기록(ADR)](adr/0001-coding-style-guide.md)               | 중요한 기술 결정과 그 이유                   |
-| [기능별 요구사항 명세서](planning/orci_functional_requirements.md) | 기능 단위 요구사항과 미결 사항               |
-| [API 명세서](architecture/orci-service-design/api-spec.md)         | 앱 서버 API 공통 규칙과 엔드포인트           |
-| [Entity 정리](architecture/orci-service-design/entities.md)        | ERD·클래스 다이어그램의 공통 어휘            |
+| 문서                                                                | 내용                                         |
+| ------------------------------------------------------------------- | -------------------------------------------- |
+| [팀 협업 규칙](rules/team-workflow.md)                              | 브랜치, 커밋, PR, 리뷰, 병합 규칙            |
+| [코딩 스타일 가이드](rules/coding-style-guide.md)                   | 파트별 스타일 가이드, 포매터·린터, 실행 명령 |
+| [의사결정 기록(ADR)](adr/0001-coding-style-guide.md)                | 중요한 기술 결정과 그 이유                   |
+| [기능별 요구사항 명세서](planning/orchi_functional_requirements.md) | 기능 단위 요구사항과 미결 사항               |
+| [API 명세서](architecture/orchi-service-design/api-spec.md)         | 앱 서버 API 공통 규칙과 엔드포인트           |
+| [Entity 정리](architecture/orchi-service-design/entities.md)        | ERD·클래스 다이어그램의 공통 어휘            |
 
 전체 문서 색인은 [AGENTS.md](AGENTS.md)에 있어요.
 
 ## 저장소 구성
 
-| 저장소        | 내용                   |
-| ------------- | ---------------------- |
-| ORCI-Backend  | Spring Boot API 서버   |
-| ORCI-Frontend | Expo + React Native 앱 |
-| ORCI-AI       | AI 서버                |
-| ORCI-Docs     | 이 저장소              |
+| 저장소         | 내용                   |
+| -------------- | ---------------------- |
+| ORCHI-Backend  | Spring Boot API 서버   |
+| ORCHI-Frontend | Expo + React Native 앱 |
+| ORCHI-AI       | AI 서버                |
+| ORCHI-Docs     | 이 저장소              |
 
 제출 서류 원본(Word·PDF)은 Google Drive로 공유해요.
 설계 도식(HTML·SVG·PNG)과 도식을 만드는 스크립트는 관련 문서와 같은 경로에 함께 둬요.

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Build architecture/orci-architecture-explainer.html from its .src.html.
+"""Build architecture/orchi-architecture-explainer.html from its .src.html.
 
   python3 architecture/explainer-diagrams/assemble.py
 
 1. <dd-svg src="X.html" pick="ID"></dd-svg> -> the <svg id="ID"> element of architecture/explainer-diagrams/X.html
 2. %%ICON_*%% / %%FONT_*%% -> stack-diagram build.py (AWS/Lucide icons are fetched into a temp dir,
    never into the repo: AWS allows the icons in diagrams, redistribution is unconfirmed)
-3. visual-explainer render.mjs -> architecture/orci-architecture-explainer.html (render sheets stay in the temp dir)
+3. visual-explainer render.mjs -> architecture/orchi-architecture-explainer.html (render sheets stay in the temp dir)
 """
 import os, pathlib, re, shutil, subprocess, sys, tempfile
 
 DOCS = pathlib.Path(__file__).resolve().parent.parent
 DIAGRAMS = DOCS / "explainer-diagrams"
-SRC = DOCS / "orci-architecture-explainer.src.html"
-OUT = DOCS / "orci-architecture-explainer.html"
+SRC = DOCS / "orchi-architecture-explainer.src.html"
+OUT = DOCS / "orchi-architecture-explainer.html"
 STACK = pathlib.Path(os.environ.get("STACK_DIAGRAM_SKILL", "~/.agents/skills/stack-diagram")).expanduser()
 VE = pathlib.Path(os.environ.get("VISUAL_EXPLAINER_SKILL", "~/.omp/agent/skills/visual-explainer")).expanduser()
 ICONS = ["awscloud:aws/AWS-Cloud-logo", "vpc:aws/vpc", "pubsub:aws/Public-subnet", "privsub:aws/Private-subnet",
@@ -43,7 +43,7 @@ def run(cmd, cwd=None, check=True):
 
 
 def main():
-    work = pathlib.Path(tempfile.mkdtemp(prefix="orci-explainer-"))
+    work = pathlib.Path(tempfile.mkdtemp(prefix="orchi-explainer-"))
     icons = work / "icons"
     run([sys.executable, STACK / "scripts/fetch_icons.py", icons, *ICONS])
     shutil.copy(STACK / "assets/generic/device.svg", icons / "device.svg")
