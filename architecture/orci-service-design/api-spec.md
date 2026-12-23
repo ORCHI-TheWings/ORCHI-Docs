@@ -1,5 +1,7 @@
-# 합주온 — API 명세서 v1.2 (1~4단계 완료)
+# 합주온 — API 명세서 v1.3 (1~4단계 완료)
 
+> **v1.2 → v1.3 (2026-12-23, 프론트엔드 요청과 편집 저장):** 편집을 저장하면 바로 배포한다. 서버에 편집 초안을 두지 않고 `POST /score-versions/{versionId}/save-edits` 하나로 새 버전을 만들어 배포한다(§5.8, E-23). 초안 편집용 연산 7개와 공유 필기 쓰기를 없앴고, 공유 필기가 새 버전으로 이어진다(E-24). `PartGroup.kind`로 개인 그룹과 악단을 구분한다(§5.2, E-22). 연습 세션 응답에 결과 요약 `resultSummary`와 연습 범위의 표시 번호 `rangeDisplayNumbers`를 넣었다(§5.15). 리포트 payload의 v1 형식을 적고 `problemMeasureCount`를 더했다(§5.18). 엔드포인트 82개 → 76개.
+>
 > **v1.1 → v1.2 (2026-12-18, 백엔드 구현 반영):** 인식 중인 초안의 배포를 `409 VERSION_NOT_READY`로 거부한다(§5 배포). 배포는 이전 활성 버전의 진행 중 인식 작업을 끝낸다.
 >
 > **v1.0 → v1.1 (2026-12-18, 백엔드 구현 반영):** 연습 피드백의 `measureId`를 세션 파트의 마디로 제한했다(§1.5, §5.17). 연습시간 통계에 조회 기간 제약을 두고(§5.15), 전체 기간 합계 연산 `GET /users/{userId}/practice-stats/lifetime`을 추가했다. 엔드포인트 81개 → 82개.
@@ -83,19 +85,20 @@
 | `VIEWER(g)`         | g가 요청자 소속 그룹 또는 그 상위 그룹이다 ∨ `MANAGER(g)` — 단원은 자기 그룹·상위 그룹(총보)의 것을, LEADER는 관리 범위 하위 그룹의 것도 본다                               | AUTH-005 · SHARE-001                     |
 | `HISTORY(v)`        | 요청자 본인의 세션이 버전 v를 참조한다. 그룹이 폐기되거나 탈퇴했어도 읽기만 허용                                                                                            | 활성 버전 1개·PDF 출력 규칙              |
 | `VERSION_VIEWER(v)` | (v가 `ACTIVE` ∧ `VIEWER(소유 그룹)`) ∨ `MANAGER(소유 그룹)` ∨ `HISTORY(v)` — 단원은 활성 버전만, 초안·대체·폐기 버전은 관리자와 이력 경로만                                 | 활성 버전 1개 규칙                       |
-| `AUTHOR(x)`         | 요청자가 x의 작성자다 — 버전은 `createdBy`, 공지·필기는 `authorId`. 버전 수정은 초안만(`409 NOT_DRAFT`)                                                                     | 초안은 작성자만 수정                     |
+| `AUTHOR(x)`         | 요청자가 x의 작성자다 — 버전은 `createdBy`(원본 파일 등록·폐기), 공지·필기는 `authorId`. 편집 저장은 작성자가 아니라 `MANAGER(소유 그룹)`로 판정한다                        | 초안 1개 규칙 · E-23                     |
 | `ABOVE_AUTHOR(v)`   | `MANAGER(소유 그룹)` ∧ 요청자가 LEADER인 그룹이, 작성자의 같은 악단 트리(`rootGroupId`) 활성 소속 그룹의 **엄격한 상위** 그룹이다 (파트장은 지휘자의 초안을 폐기할 수 없다) | 초안 1개 규칙의 `discard` 권한 · 검토 A3 |
 
 "소유 그룹"은 악보의 `Score.groupId`다. 버전 하위 리소스(파일·작업·마디·요소·필기·반주)는 그 버전의 소유 그룹으로 판정한다. `ANY_LEADER`·`MANAGER`·`VIEWER`·`ABOVE_AUTHOR`가 보는 소속은 **`membershipStatus = ACTIVE`인 것만**이다 — 탈퇴한 뒤의 접근은 `HISTORY`(읽기)만 남는다 (검토 A2). 폐기된 그룹은 `VIEWER`·`MANAGER` 대상에서 빠진다.
 
 ### 1.5 검증·동시성 공통 규칙 (검토 반영)
 
-| 규칙             | 내용                                                                                                                                                                                                                                                                                                                                     | 근거          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 참조 정합성      | 본문의 ID가 같은 버전·악보에 속하는지 쓰기 전에 검증한다 — 세션의 `scorePartId`는 그 버전 악보의 파트, 필기의 `measureId`는 그 버전의 마디, 피드백의 `measureId`는 세션의 버전이면서 세션의 파트(`scorePartId`)인 마디, 피드백의 `elementId`는 그 마디의 요소, 이동의 `targetGroupId`는 같은 악단 트리. 어긋나면 `400 INVALID_REFERENCE` | 검토 A11      |
-| 멱등 판정 우선   | 앱이 만든 키(`sessionId`, `(sessionId, runNumber)`)로 들어온 생성 요청은 **상태 검사보다 먼저** 기존 행을 찾는다. 있으면 본문이 같을 때 `200` + 기존 결과, 다르면 `409 SESSION_ID_CONFLICT`·`409 RUN_CONFLICT`                                                                                                                           | 검토 A8       |
-| 연습 시각        | 세션 시작 ≤ 회차 시작 &lt; 회차 종료 ≤ 세션 종료. 어기면 `400 TIMESTAMP_ORDER`. 서버 수신 시각보다 허용치(운영 설정값, 초기 5분)를 넘는 미래 시각은 `400 TIMESTAMP_IN_FUTURE`                                                                                                                                                            | E-11          |
-| 버전 쓰기 직렬화 | 같은 악보의 `publish`·필기 쓰기·파일 등록·PDF 작업 생성은 악보(버전) 단위로 직렬화한다. 배포가 끝난 뒤 이전 버전에 대한 쓰기는 상태 검사로 거부된다(`409 NOT_ACTIVE`·`409 NOT_DRAFT`)                                                                                                                                                    | 검토 A6·A7·A9 |
+| 규칙             | 내용                                                                                                                                                                                                                                                                                                                                                                           | 근거                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| 참조 정합성      | 본문의 ID가 같은 버전·악보에 속하는지 쓰기 전에 검증한다 — 세션의 `scorePartId`는 그 버전 악보의 파트, 필기의 `measureId`는 그 버전의 마디, 피드백의 `measureId`는 세션의 버전이면서 세션의 파트(`scorePartId`)인 마디, 피드백의 `elementId`는 그 마디의 요소, 이동의 `targetGroupId`는 같은 악단 트리, 편집 저장의 모든 ID는 경로 버전의 것. 어긋나면 `400 INVALID_REFERENCE` | 검토 A11             |
+| 멱등 판정 우선   | 앱이 만든 키(`sessionId`, `(sessionId, runNumber)`)로 들어온 생성 요청은 **상태 검사보다 먼저** 기존 행을 찾는다. 있으면 본문이 같을 때 `200` + 기존 결과, 다르면 `409 SESSION_ID_CONFLICT`·`409 RUN_CONFLICT`                                                                                                                                                                 | 검토 A8              |
+| 연습 시각        | 세션 시작 ≤ 회차 시작 &lt; 회차 종료 ≤ 세션 종료. 어기면 `400 TIMESTAMP_ORDER`. 서버 수신 시각보다 허용치(운영 설정값, 초기 5분)를 넘는 미래 시각은 `400 TIMESTAMP_IN_FUTURE`                                                                                                                                                                                                  | E-11                 |
+| 버전 쓰기 직렬화 | 같은 악보의 편집 저장(배포)·필기 쓰기·파일 등록·PDF 작업 생성은 악보(버전) 단위로 직렬화한다. 배포가 끝난 뒤 이전 버전에 대한 쓰기는 상태 검사로 거부된다(`409 STALE_BASE_VERSION`·`409 NOT_ACTIVE`·`409 NOT_DRAFT`)                                                                                                                                                           | 검토 A6·A7·A9 · E-23 |
+| 편집 저장        | `save-edits`의 편집은 모두 반영되거나 하나도 반영되지 않는다. 앱은 편집 화면을 열 때 본 버전과 그 상태를 함께 보내고, 그 사이 다른 저장이 있었으면 `409 STALE_BASE_VERSION`이다. 같은 요청을 다시 보낸 경우도 여기서 걸린다 (§5.8)                                                                                                                                             | E-23                 |
 
 ## 2. enum 대응표
 
@@ -103,6 +106,7 @@
 | -------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `User.accountStatus`                   | 활성 · 탈퇴됨                                                                       | `ACTIVE` · `WITHDRAWN`                                                                            |
 | `PartGroup.groupStatus`                | 활성 · 폐기됨                                                                       | `ACTIVE` · `DISCARDED`                                                                            |
+| `PartGroup.kind`                       | 개인 · 악단                                                                         | `PERSONAL` · `ENSEMBLE`                                                                           |
 | `Membership.role`                      | LEADER · MEMBER                                                                     | `LEADER` · `MEMBER`                                                                               |
 | `Membership.membershipStatus`          | 활성 · 탈퇴됨                                                                       | `ACTIVE` · `WITHDRAWN`                                                                            |
 | `Score.sourceType`                     | 업로드 · 서비스 제공                                                                | `UPLOADED` · `PROVIDED`                                                                           |
@@ -120,33 +124,36 @@
 
 **enum이 아닌 필드:** `ComprehensiveFeedback.metricType`은 UPPER_SNAKE 문자열이다. 허용 목록은 분석기 버전(`analyzerVersion`)별 문서로 관리하고 서버는 형식만 검사한다.
 
-## 3. ERD 개정 18 (반영됨)
+## 3. ERD 개정 18·19 (반영됨)
 
-명세 작업 중 나온 ERD 변경. 2026-11-06 `erd.mmd` 개정 18 · `entities.md` v0.17과 ERD·클래스 다이어그램에 반영했다.
+명세 작업 중 나온 ERD 변경. E-1부터 E-21은 2026-11-06 `erd.mmd` 개정 18 · `entities.md` v0.17과 ERD·클래스 다이어그램에 반영했다. E-22부터 E-24는 2026-12-23 `erd.mmd` 개정 19 · `entities.md` v0.18에 반영했고, 다이어그램(SVG·HTML)은 아직 개정 18 기준이다.
 
-| #    | 변경                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 근거                   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
-| E-1  | `User.email` 추가 — 로그인 ID이자 앱 내 사용자 검색 키. UK는 null이 아닌 값에만 건다.                                                                                                                                                                                                                                                                                                                                                                                    | AUTH-001·002 · ORG-003 |
-| E-2  | `User.password_hash` 추가. API 응답에는 절대 포함하지 않는다.                                                                                                                                                                                                                                                                                                                                                                                                            | AUTH-001·002           |
-| E-3  | `User.handle` 삭제. 사용자 검색은 `email` 완전 일치만 허용한다.                                                                                                                                                                                                                                                                                                                                                                                                          | ORG-003 · DEC-07       |
-| E-4  | 계정 탈퇴 시 `email`·`password_hash`를 null로 비운다. 행과 FK는 보관하고 표시 이름만 "탈퇴한 사용자". 같은 이메일로 재가입하면 새 `User` 행. (개정 17의 "handle 재사용 불가" 규칙을 대체)                                                                                                                                                                                                                                                                                | AUTH-003 · DEC-13·14   |
-| E-5  | `Membership`에 관리자의 구성원 제외 연산 `removeMember(membership)` 추가 — `canManage`, 행은 `WITHDRAWN`으로 보관, LEADER 대상이면 후임 지정 선행 규칙 적용                                                                                                                                                                                                                                                                                                              | ORG-003                |
-| E-6  | `MusicElement` 중 `SYMBOL` 요소는 초안 버전에서 사용자가 추가·삭제할 수 있다. 사용자가 추가한 요소의 `stable_key`는 서버가 `usr-{UUIDv7}`로 만든다 — 인식기 키와 이름공간이 나뉘어 충돌하지 않고 지웠다 다시 추가하면 새 키다. 인식이 끝나기 전(`readiness = RECOGNIZING`)에는 요소 추가·정정·삭제를 막는다                                                                                                                                                              | EDIT-002·003           |
-| E-7  | `publish()`가 그 버전의 `ACCOMPANIMENT` 작업을 자동 요청한다 (`requested_by` 없음)                                                                                                                                                                                                                                                                                                                                                                                       | ACC-001                |
-| E-8  | `Announcement`는 직접 삭제(행 삭제)할 수 있다. 수정은 없다                                                                                                                                                                                                                                                                                                                                                                                                               | SHARE-002              |
-| E-9  | 본인이 `PracticeSession`을 직접 하드 삭제할 수 있다 — 하위 `PracticeRun`·`ComprehensiveFeedback`·`PracticeReport` 포함                                                                                                                                                                                                                                                                                                                                                   | HIST-007               |
-| E-10 | `RefreshToken` Entity 추가 — `token_id`·`user_id`·`token_hash`·`expires_at`·`revoked_at`·`created_at`. 갱신하면 이전 토큰을 폐기하고 로그아웃은 그 토큰을, `withdraw`·비밀번호 변경은 그 사용자의 토큰 전부를 폐기한다(비밀번호 변경은 새 토큰 쌍 발급)                                                                                                                                                                                                                  | AUTH-003·004           |
-| E-11 | `PracticeSession.started_at`·`ended_at`, `PracticeRun.started_at`·`ended_at`은 앱이 보낸 시각(UTC로 변환)으로 저장한다. 세션 시작 ≤ 회차 시작 &lt; 회차 종료 ≤ 세션 종료를 검사하고 허용치(초기 5분)를 넘는 미래 시각은 거부한다. 개정 17의 "`begin`이 `started_at`을 기록" 규칙을 대체                                                                                                                                                                                  | HIST-004 · DEC-15      |
-| E-12 | 서버가 세션 시작 후 일정 시간(운영 설정값, 초기 12시간)이 지나도 `IN_PROGRESS`인 세션을 `ABORTED`로 닫는다(인정 시간은 마지막 회차 종료까지). 닫힌 세션에 늦게 온 새 회차는 거부한다. 앱도 다음 실행 때 남은 세션에 `end(ABORTED)`를 보낸다                                                                                                                                                                                                                              | HIST-004 · DEC-15      |
-| E-13 | 업로드 키는 `uploads/{version_id}/{요청자 user_id}/…` 접두사로 발급한다. 파일 등록 때 서버가 접두사·객체 존재·형식·크기를 검증하고 **불변 최종 키로 복사한 뒤 업로드 키를 지운다** — `file_uri`는 최종 키. 파일 배열·`RECOGNITION` job·outbox 의도는 한 트랜잭션, 버전당 한 요청만 성공. `derive`는 기준 버전의 `ScoreFile` 행을 복사한다(같은 `file_uri`). 파생 버전에는 파일을 등록할 수 없다. S3 원본 하드 삭제는 그 `file_uri`를 가리키는 행이 모두 삭제 대상일 때만 | 검토 A5·A6             |
-| E-14 | `PracticeReport.generation_status`·`storage_status` 삭제 — 리포트는 `end` 트랜잭션 안에서 만들어지므로 저장된 리포트는 항상 완료 상태다. 저장 중·실패 표시는 앱의 요청 상태로 (REPORT-005)                                                                                                                                                                                                                                                                               | REPORT-005             |
-| E-15 | `Annotation.visibility`(`PRIVATE`·`SHARED`) 추가. `SHARED`는 초안 작성자만 초안에 쓰고 배포되면 버전을 보는 모두에게 보인다. `PRIVATE`는 활성 버전에 누구나 쓰고 본인만 본다                                                                                                                                                                                                                                                                                             | EDIT-007               |
-| E-16 | `publish()`가 이전 활성 버전의 `PRIVATE` 필기를 **모두** 새 활성 버전으로 복사한다. 한 악보의 모든 버전은 같은 원본 파일을 공유하므로(E-13) `source_position`은 그대로 유효하다. 마디는 `stable_key`로 맞추고, 대응 마디가 없으면 `measure_id = null`, `detached = true`. `Annotation.detached`(boolean, 기본 `false`) 필드 추가                                                                                                                                         | EDIT-001 · EDIT-007    |
-| E-17 | 탈퇴 계정은 유효한 access 토큰이 있어도 모든 보호 요청에서 거부한다. 권한 판정(canManage·열람 범위·상위 LEADER)은 활성 소속만 본다. 초안 폐기의 "상위 그룹 LEADER"는 그 악보에 canManage가 참이고 작성자와 같은 악단 트리의 활성 소속 기준이다                                                                                                                                                                                                                           | 검토 A1·A2·A3          |
-| E-18 | `base_version_id` 없는 `createVersion`은 악보의 첫 버전일 때만. `derive`의 기준 버전은 같은 Score의 활성 버전만                                                                                                                                                                                                                                                                                                                                                          | 검토 A4                |
-| E-19 | PDF 재사용 대상은 같은 버전의 `PDF_EXPORT` job 중 `QUEUED`·`RUNNING`이거나 `result_ref`가 있는 `SUCCEEDED`. `result_ref`가 null이면 새 job. 버전별 job 생성은 직렬화                                                                                                                                                                                                                                                                                                     | 검토 A7                |
-| E-20 | `publish`와 그 악보의 필기 쓰기는 악보 단위로 직렬화한다. 배포 뒤 이전 버전의 `PRIVATE` 필기 쓰기는 거부(활성 버전만)                                                                                                                                                                                                                                                                                                                                                    | 검토 A9·A10            |
-| E-21 | 앱은 회차를 저장하기 전에 온디바이스 분석기의 남은 처리를 기다린다(최대 대기 시간은 앱 설정값). 그 시간 안에 결과가 없는 요소는 `judgment_status = 판정 보류`로 저장한다. 저장된 회차는 바뀌지 않는다(늦은 결과를 덧붙이는 경로 없음)                                                                                                                                                                                                                                    | LIVE-006 · EVAL-010    |
+| #    | 변경                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 근거                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| E-1  | `User.email` 추가 — 로그인 ID이자 앱 내 사용자 검색 키. UK는 null이 아닌 값에만 건다.                                                                                                                                                                                                                                                                                                                                                                                    | AUTH-001·002 · ORG-003    |
+| E-2  | `User.password_hash` 추가. API 응답에는 절대 포함하지 않는다.                                                                                                                                                                                                                                                                                                                                                                                                            | AUTH-001·002              |
+| E-3  | `User.handle` 삭제. 사용자 검색은 `email` 완전 일치만 허용한다.                                                                                                                                                                                                                                                                                                                                                                                                          | ORG-003 · DEC-07          |
+| E-4  | 계정 탈퇴 시 `email`·`password_hash`를 null로 비운다. 행과 FK는 보관하고 표시 이름만 "탈퇴한 사용자". 같은 이메일로 재가입하면 새 `User` 행. (개정 17의 "handle 재사용 불가" 규칙을 대체)                                                                                                                                                                                                                                                                                | AUTH-003 · DEC-13·14      |
+| E-5  | `Membership`에 관리자의 구성원 제외 연산 `removeMember(membership)` 추가 — `canManage`, 행은 `WITHDRAWN`으로 보관, LEADER 대상이면 후임 지정 선행 규칙 적용                                                                                                                                                                                                                                                                                                              | ORG-003                   |
+| E-6  | `MusicElement` 중 `SYMBOL` 요소는 초안 버전에서 사용자가 추가·삭제할 수 있다. 사용자가 추가한 요소의 `stable_key`는 서버가 `usr-{UUIDv7}`로 만든다 — 인식기 키와 이름공간이 나뉘어 충돌하지 않고 지웠다 다시 추가하면 새 키다. 인식이 끝나기 전(`readiness = RECOGNIZING`)에는 요소 추가·정정·삭제를 막는다                                                                                                                                                              | EDIT-002·003              |
+| E-7  | `publish()`가 그 버전의 `ACCOMPANIMENT` 작업을 자동 요청한다 (`requested_by` 없음)                                                                                                                                                                                                                                                                                                                                                                                       | ACC-001                   |
+| E-8  | `Announcement`는 직접 삭제(행 삭제)할 수 있다. 수정은 없다                                                                                                                                                                                                                                                                                                                                                                                                               | SHARE-002                 |
+| E-9  | 본인이 `PracticeSession`을 직접 하드 삭제할 수 있다 — 하위 `PracticeRun`·`ComprehensiveFeedback`·`PracticeReport` 포함                                                                                                                                                                                                                                                                                                                                                   | HIST-007                  |
+| E-10 | `RefreshToken` Entity 추가 — `token_id`·`user_id`·`token_hash`·`expires_at`·`revoked_at`·`created_at`. 갱신하면 이전 토큰을 폐기하고 로그아웃은 그 토큰을, `withdraw`·비밀번호 변경은 그 사용자의 토큰 전부를 폐기한다(비밀번호 변경은 새 토큰 쌍 발급)                                                                                                                                                                                                                  | AUTH-003·004              |
+| E-11 | `PracticeSession.started_at`·`ended_at`, `PracticeRun.started_at`·`ended_at`은 앱이 보낸 시각(UTC로 변환)으로 저장한다. 세션 시작 ≤ 회차 시작 &lt; 회차 종료 ≤ 세션 종료를 검사하고 허용치(초기 5분)를 넘는 미래 시각은 거부한다. 개정 17의 "`begin`이 `started_at`을 기록" 규칙을 대체                                                                                                                                                                                  | HIST-004 · DEC-15         |
+| E-12 | 서버가 세션 시작 후 일정 시간(운영 설정값, 초기 12시간)이 지나도 `IN_PROGRESS`인 세션을 `ABORTED`로 닫는다(인정 시간은 마지막 회차 종료까지). 닫힌 세션에 늦게 온 새 회차는 거부한다. 앱도 다음 실행 때 남은 세션에 `end(ABORTED)`를 보낸다                                                                                                                                                                                                                              | HIST-004 · DEC-15         |
+| E-13 | 업로드 키는 `uploads/{version_id}/{요청자 user_id}/…` 접두사로 발급한다. 파일 등록 때 서버가 접두사·객체 존재·형식·크기를 검증하고 **불변 최종 키로 복사한 뒤 업로드 키를 지운다** — `file_uri`는 최종 키. 파일 배열·`RECOGNITION` job·outbox 의도는 한 트랜잭션, 버전당 한 요청만 성공. `derive`는 기준 버전의 `ScoreFile` 행을 복사한다(같은 `file_uri`). 파생 버전에는 파일을 등록할 수 없다. S3 원본 하드 삭제는 그 `file_uri`를 가리키는 행이 모두 삭제 대상일 때만 | 검토 A5·A6                |
+| E-14 | `PracticeReport.generation_status`·`storage_status` 삭제 — 리포트는 `end` 트랜잭션 안에서 만들어지므로 저장된 리포트는 항상 완료 상태다. 저장 중·실패 표시는 앱의 요청 상태로 (REPORT-005)                                                                                                                                                                                                                                                                               | REPORT-005                |
+| E-15 | `Annotation.visibility`(`PRIVATE`·`SHARED`) 추가. `SHARED`는 초안 작성자만 초안에 쓰고 배포되면 버전을 보는 모두에게 보인다. `PRIVATE`는 활성 버전에 누구나 쓰고 본인만 본다                                                                                                                                                                                                                                                                                             | EDIT-007                  |
+| E-16 | `publish()`가 이전 활성 버전의 `PRIVATE` 필기를 **모두** 새 활성 버전으로 복사한다. 한 악보의 모든 버전은 같은 원본 파일을 공유하므로(E-13) `source_position`은 그대로 유효하다. 마디는 `stable_key`로 맞추고, 대응 마디가 없으면 `measure_id = null`, `detached = true`. `Annotation.detached`(boolean, 기본 `false`) 필드 추가                                                                                                                                         | EDIT-001 · EDIT-007       |
+| E-17 | 탈퇴 계정은 유효한 access 토큰이 있어도 모든 보호 요청에서 거부한다. 권한 판정(canManage·열람 범위·상위 LEADER)은 활성 소속만 본다. 초안 폐기의 "상위 그룹 LEADER"는 그 악보에 canManage가 참이고 작성자와 같은 악단 트리의 활성 소속 기준이다                                                                                                                                                                                                                           | 검토 A1·A2·A3             |
+| E-18 | `base_version_id` 없는 `createVersion`은 악보의 첫 버전일 때만. `derive`의 기준 버전은 같은 Score의 활성 버전만                                                                                                                                                                                                                                                                                                                                                          | 검토 A4                   |
+| E-19 | PDF 재사용 대상은 같은 버전의 `PDF_EXPORT` job 중 `QUEUED`·`RUNNING`이거나 `result_ref`가 있는 `SUCCEEDED`. `result_ref`가 null이면 새 job. 버전별 job 생성은 직렬화                                                                                                                                                                                                                                                                                                     | 검토 A7                   |
+| E-20 | `publish`와 그 악보의 필기 쓰기는 악보 단위로 직렬화한다. 배포 뒤 이전 버전의 `PRIVATE` 필기 쓰기는 거부(활성 버전만)                                                                                                                                                                                                                                                                                                                                                    | 검토 A9·A10               |
+| E-21 | 앱은 회차를 저장하기 전에 온디바이스 분석기의 남은 처리를 기다린다(최대 대기 시간은 앱 설정값). 그 시간 안에 결과가 없는 요소는 `judgment_status = 판정 보류`로 저장한다. 저장된 회차는 바뀌지 않는다(늦은 결과를 덧붙이는 경로 없음)                                                                                                                                                                                                                                    | LIVE-006 · EVAL-010       |
+| E-22 | `PartGroup.kind`(`PERSONAL`·`ENSEMBLE`) 추가. 그룹을 만들 때 앱이 정하고(생략하면 `ENSEMBLE`) 이후 바뀌지 않는다. 하위 그룹은 항상 `ENSEMBLE`이다. `PERSONAL` 그룹은 서버가 1인으로 유지한다 — 구성원 추가와 하위 그룹 생성은 `409 PERSONAL_GROUP`. 이 필드가 생기기 전에 만든 그룹은 모두 `ENSEMBLE`이다                                                                                                                                                                | ORG-001 · 프론트엔드 요청 |
+| E-23 | 서버에 편집 초안을 두지 않는다. 편집은 앱에 모으고, 편집 저장(`save-edits`) 하나로 새 버전을 만들어 배포한다. 초안 편집용 연산 7개(버전 수정·배포, 마디 제외·포함, 요소 추가·정정·삭제)를 없애고, 버전 생성은 첫 버전만, 필기 연산은 `PRIVATE`만 남긴다. E-6·E-15·E-18의 "초안에서" 규칙은 "편집 저장으로"로 바뀐다. `DRAFT`는 업로드하고 아직 저장하지 않은 첫 버전만 뜻한다                                                                                            | EDIT-008 · O-12           |
+| E-24 | 편집 저장은 지우지 않은 `SHARED` 필기를 작성자와 내용을 유지해 새 버전의 같은 마디로 옮긴다. 공유 필기가 버전을 넘어 남으므로 작성자가 아닌 관리자도 지울 수 있다(그룹을 떠난 사람의 필기도 지울 수 있어야 한다)                                                                                                                                                                                                                                                         | EDIT-007                  |
 
 **다이어그램 갱신(반영됨):** SEQ-02는 회차마다 저장하는 흐름(LOOP)과 같은 요청 재전송(ALT)으로 다시 그렸고, SEQ-01 노트의 "종료 때 한 번에 넘긴다고 가정"을 지웠다.
 
@@ -172,7 +179,6 @@
                 ├─ /score-files
                 ├─ /processing-jobs
                 ├─ /measures
-                │   └─ /measures/{measureId}/music-elements   (생성만)
                 ├─ /music-elements                             (버전 전체 목록)
                 ├─ /annotations
                 └─ /accompaniment-parts
@@ -220,25 +226,26 @@
 
 #### 5.2 PartGroup — `/part-groups`
 
-| 필드            | 타입   | 필수 | 변경 경로              | ERD               | 비고                               |
-| --------------- | ------ | ---- | ---------------------- | ----------------- | ---------------------------------- |
-| `groupId`       | uuid   | ✓    | 서버                   | `group_id`        |                                    |
-| `parentGroupId` | uuid?  |      | 경로 / 생성만          | `parent_group_id` | 없으면 최상위(악단). 재부모화 금지 |
-| `rootGroupId`   | uuid   | ✓    | 서버                   | `root_group_id`   | 비정규화. 최상위는 자기 자신       |
-| `name`          | string | ✓    | 입력                   | `name`            |                                    |
-| `groupStatus`   | enum   | ✓    | 연산:`deleteGroup()` ⚠ | `group_status`    |                                    |
+| 필드            | 타입   | 필수 | 변경 경로              | ERD               | 비고                                                                                   |
+| --------------- | ------ | ---- | ---------------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `groupId`       | uuid   | ✓    | 서버                   | `group_id`        |                                                                                        |
+| `parentGroupId` | uuid?  |      | 경로 / 생성만          | `parent_group_id` | 없으면 최상위(악단). 재부모화 금지                                                     |
+| `rootGroupId`   | uuid   | ✓    | 서버                   | `root_group_id`   | 비정규화. 최상위는 자기 자신                                                           |
+| `name`          | string | ✓    | 입력                   | `name`            |                                                                                        |
+| `kind`          | enum   | ✓    | 생성만                 | (개정 19 E-22)    | `PERSONAL` 개인 그룹(항상 1인) · `ENSEMBLE` 악단과 하위 그룹. 보내지 않으면 `ENSEMBLE` |
+| `groupStatus`   | enum   | ✓    | 연산:`deleteGroup()` ⚠ | `group_status`    |                                                                                        |
 
-| 연산               | Method | Path                                   | 권한            | 페이지 | 비고                                                                                                                                                                                                                         |
-| ------------------ | ------ | -------------------------------------- | --------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록 (하위)        | GET    | `/part-groups/{groupId}/part-groups`   | `VIEWER(g)`     |        | 직속 하위 그룹                                                                                                                                                                                                               |
-| 생성 (최상위)      | POST   | `/part-groups`                         | `AUTHENTICATED` |        | 악단 생성. 요청자의 LEADER Membership을 함께 만든다 (G3)                                                                                                                                                                     |
-| 생성 (하위)        | POST   | `/part-groups/{groupId}/part-groups`   | `MANAGER(g)`    |        | `createSubGroup(name, leader)` — 본문 `name`·`leaderUserId`. leader가 같은 트리에 있으면 이동 처리 (G4)                                                                                                                      |
-| 조회               | GET    | `/part-groups/{groupId}`               | `VIEWER(g)`     |        |                                                                                                                                                                                                                              |
-| 수정               | PATCH  | `/part-groups/{groupId}`               | `MANAGER(g)`    |        | 본문 `name`만 (G6)                                                                                                                                                                                                           |
-| LEADER 지정 (동작) | POST   | `/part-groups/{groupId}/assign-leader` | `MANAGER(g)`    |        | `assignLeader(membership)` — 본문 `membershipId`(그 그룹의 활성 구성원). 전임 LEADER는 `MEMBER`가 된다. 전임이 작성한 열린 초안이 있으면 `409 LEADER_HAS_OPEN_DRAFT` (초안 폐기 선행 규칙). 최상위 그룹은 지휘자 본인만 해당 |
-| 그룹 삭제 (동작)   | POST   | `/part-groups/{groupId}/delete-group`  | `MANAGER(g)`    |        | `deleteGroup()` — 하위 그룹이 있으면 `409 GROUP_HAS_SUBGROUPS`, 구성원이 2명 이상이면 `409 GROUP_HAS_OTHER_MEMBERS`, 다른 사용자의 열린 초안이 있으면 `409 FOREIGN_DRAFT_OPEN` (1인 그룹 삭제 규칙)                          |
+| 연산               | Method | Path                                   | 권한            | 페이지 | 비고                                                                                                                                                                                                                                              |
+| ------------------ | ------ | -------------------------------------- | --------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 목록 (하위)        | GET    | `/part-groups/{groupId}/part-groups`   | `VIEWER(g)`     |        | 직속 하위 그룹                                                                                                                                                                                                                                    |
+| 생성 (최상위)      | POST   | `/part-groups`                         | `AUTHENTICATED` |        | 악단이나 개인 그룹 생성. 본문 `name`·`kind`(선택, 기본 `ENSEMBLE`). 요청자의 LEADER Membership을 함께 만든다 (G3)                                                                                                                                 |
+| 생성 (하위)        | POST   | `/part-groups/{groupId}/part-groups`   | `MANAGER(g)`    |        | `createSubGroup(name, leader)` — 본문 `name`·`leaderUserId`. leader가 같은 트리에 있으면 이동 처리 (G4). 그 사용자가 다른 그룹의 LEADER면 `409 LEADER_SUCCESSOR_REQUIRED`, 개인 그룹 아래면 `409 PERSONAL_GROUP` (E-22). `kind`는 항상 `ENSEMBLE` |
+| 조회               | GET    | `/part-groups/{groupId}`               | `VIEWER(g)`     |        |                                                                                                                                                                                                                                                   |
+| 수정               | PATCH  | `/part-groups/{groupId}`               | `MANAGER(g)`    |        | 본문 `name`만 (G6). `kind`는 바꿀 수 없고 보내도 무시한다                                                                                                                                                                                         |
+| LEADER 지정 (동작) | POST   | `/part-groups/{groupId}/assign-leader` | `MANAGER(g)`    |        | `assignLeader(membership)` — 본문 `membershipId`(그 그룹의 활성 구성원). 전임 LEADER는 `MEMBER`가 된다. 전임이 작성한 열린 초안이 있으면 `409 LEADER_HAS_OPEN_DRAFT` (초안 폐기 선행 규칙). 최상위 그룹은 지휘자 본인만 해당                      |
+| 그룹 삭제 (동작)   | POST   | `/part-groups/{groupId}/delete-group`  | `MANAGER(g)`    |        | `deleteGroup()` — 하위 그룹이 있으면 `409 GROUP_HAS_SUBGROUPS`, 구성원이 2명 이상이면 `409 GROUP_HAS_OTHER_MEMBERS`, 다른 사용자의 열린 초안이 있으면 `409 FOREIGN_DRAFT_OPEN` (1인 그룹 삭제 규칙)                                               |
 
-> 2단계 결과: 최상위 그룹 전체 목록은 없다 — 내 그룹은 `GET /users/{userId}/memberships` (G1). 그룹 삭제는 3단계 동작 `deleteGroup`으로 대체 (G7).
+> 2단계 결과: 최상위 그룹 전체 목록은 없다 — 내 그룹은 `GET /users/{userId}/memberships` (G1). 그룹 삭제는 3단계 동작 `deleteGroup`으로 대체 (G7). 앱은 `kind`로 개인 그룹인지 판단한다 — 구성원 수로 짐작하면 막 만든 악단에 혼자 있는 관리자를 개인으로 오인한다 (E-22).
 
 #### 5.3 Membership — `/memberships`
 
@@ -255,7 +262,7 @@
 | --------------- | ------ | ------------------------------------ | ------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 목록 (그룹별)   | GET    | `/part-groups/{groupId}/memberships` | `VIEWER(g)`                                 | ✓      |                                                                                                                                                                                             |
 | 목록 (사용자별) | GET    | `/users/{userId}/memberships`        | `SELF`                                      | ✓      | 부모가 둘인 Entity라 양쪽에 둠                                                                                                                                                              |
-| 생성            | POST   | `/part-groups/{groupId}/memberships` | `MANAGER(g)`                                |        | `addMember(user)` — 본문 `userId`만 (M3)                                                                                                                                                    |
+| 생성            | POST   | `/part-groups/{groupId}/memberships` | `MANAGER(g)`                                |        | `addMember(user)` — 본문 `userId`만 (M3). 같은 악단에 이미 활성 소속이 있으면 `409 ALREADY_MEMBER`, 개인 그룹이면 `409 PERSONAL_GROUP` (E-22)                                               |
 | 조회            | GET    | `/memberships/{membershipId}`        | `SELF` ∨ `VIEWER(소속 그룹)`                |        |                                                                                                                                                                                             |
 | 탈퇴 (동작)     | POST   | `/memberships/{membershipId}/leave`  | `SELF`                                      |        | `leave()`. LEADER면 `409 LEADER_SUCCESSOR_REQUIRED`, 1인 그룹이면 `409 USE_DELETE_GROUP`                                                                                                    |
 | 제외 (동작)     | POST   | `/memberships/{membershipId}/remove` | `MANAGER(소속 그룹)`                        |        | `removeMember(membership)` (E-5). 대상이 LEADER면 `409 LEADER_SUCCESSOR_REQUIRED`                                                                                                           |
@@ -344,25 +351,81 @@
 | ----------------------- | -------- | ---- | ------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `versionId`             | uuid     | ✓    | 서버                           | `version_id`      |                                                                                                                                 |
 | `scoreId`               | uuid     | ✓    | 경로                           | `score_id`        |                                                                                                                                 |
-| `baseVersionId`         | uuid?    |      | 생성만                         | `base_version_id` | 있으면 파생 버전 (`derive`)                                                                                                     |
+| `baseVersionId`         | uuid?    |      | 서버                           | `base_version_id` | 편집 저장으로 만든 버전이면 기준이 된 이전 버전. 첫 버전은 `null`                                                               |
 | `createdBy`             | uuid?    |      | 서버                           | `created_by`      | 요청자                                                                                                                          |
-| `publishedBy`           | uuid?    |      | 연산:`publish()` ⚠             | `published_by`    |                                                                                                                                 |
-| `versionStatus`         | enum     | ✓    | 연산:`publish()`·`discard()` ⚠ | `version_status`  | 생성 시 `DRAFT`                                                                                                                 |
+| `publishedBy`           | uuid?    |      | 서버                           | `published_by`    | 저장해 배포한 요청자                                                                                                            |
+| `versionStatus`         | enum     | ✓    | 편집 저장 / 연산:`discard()` ⚠ | `version_status`  | 첫 버전은 생성 시 `DRAFT`, 저장하면 `ACTIVE`                                                                                    |
 | `createdAt`             | datetime | ✓    | 서버                           | `created_at`      |                                                                                                                                 |
-| `changeSummary`         | string   |      | 입력                           | `change_summary`  |                                                                                                                                 |
+| `changeSummary`         | string   |      | 생성만 / 편집 저장             | `change_summary`  |                                                                                                                                 |
 | `readiness`             | enum?    |      | 서버                           | (조회 모델)       | 최신 인식 작업 상태 + 불확실 요소 수에서 계산. 파생 버전은 최초 인식 버전의 작업을 따라감. `DRAFT`·`ACTIVE`에만, 그 밖은 `null` |
 | `uncertainElementCount` | integer? |      | 서버                           | (조회 모델)       | `readiness`와 같은 조건                                                                                                         |
 
-| 연산        | Method | Path                                  | 권한                            | 페이지 | 비고                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------- | ------ | ------------------------------------- | ------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 목록        | GET    | `/scores/{scoreId}/score-versions`    | `MANAGER(소유 그룹)`            | ✓      | 배포 이력(SHARE-006). 단원은 `active-version`을 쓴다                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 생성        | POST   | `/scores/{scoreId}/score-versions`    | `MANAGER(소유 그룹)`            |        | `createVersion()`·`derive()`. `baseVersionId`가 없으면 악보의 첫 버전일 때만(`409 BASE_VERSION_REQUIRED`). 있으면 같은 악보의 활성 버전이어야 한다(`409 INVALID_BASE_VERSION`) (E-18). 열린 초안이 있으면 `409 DRAFT_ALREADY_OPEN` (V2). `derive`는 기준 버전의 마디·요소와 `ScoreFile` 행을 복사한다 (E-13)                                                                                                                                                                               |
-| 조회        | GET    | `/score-versions/{versionId}`         | `VERSION_VIEWER(v)`             |        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| 수정        | PATCH  | `/score-versions/{versionId}`         | `AUTHOR(v)`                     |        | 본문 `changeSummary`만, 초안만 (V4)                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| 배포 (동작) | POST   | `/score-versions/{versionId}/publish` | `MANAGER(소유 그룹)`            |        | `publish(by)` — 초안만(`409 NOT_DRAFT`). `baseVersionId`가 현재 활성 버전과 다르면 `409 STALE_BASE_VERSION`. 인식 중(`readiness: RECOGNIZING`, 기준 체인의 루트 인식 포함)이면 `409 VERSION_NOT_READY`, 그 밖의 준비 상태(`READ_ONLY`·`NEEDS_REVIEW`·`READY`)는 배포할 수 있다. 배포는 이전 활성 버전의 진행 중 `RECOGNITION` 작업을 먼저 끝낸다(`version_superseded`). 이전 활성 버전 → `SUPERSEDED`, `publishedBy` = 요청자, `ACCOMPANIMENT` 작업 자동 요청 (E-7), 개인 필기 이월 (E-16) |
-| 폐기 (동작) | POST   | `/score-versions/{versionId}/discard` | `AUTHOR(v)` ∨ `ABOVE_AUTHOR(v)` |        | `discard(by)` — 초안만(`409 NOT_DRAFT`). 14일 보관 후 하드 삭제                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 연산             | Method | Path                                     | 권한                            | 페이지 | 비고                                                                                                                                                                                                                                |
+| ---------------- | ------ | ---------------------------------------- | ------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 목록             | GET    | `/scores/{scoreId}/score-versions`       | `MANAGER(소유 그룹)`            | ✓      | 배포 이력(SHARE-006). 단원은 `active-version`을 쓴다                                                                                                                                                                                |
+| 생성 (첫 버전)   | POST   | `/scores/{scoreId}/score-versions`       | `MANAGER(소유 그룹)`            |        | `createVersion()` — 원본 파일을 올릴 악보의 첫 버전만 만든다. 본문은 선택 필드 `changeSummary`뿐이다. 아직 저장하지 않은 버전이 있으면 `409 DRAFT_ALREADY_OPEN` (V2), 이미 배포한 버전이 있으면 `409 VERSION_ALREADY_EXISTS` (E-23) |
+| 조회             | GET    | `/score-versions/{versionId}`            | `VERSION_VIEWER(v)`             |        |                                                                                                                                                                                                                                     |
+| 편집 저장 (동작) | POST   | `/score-versions/{versionId}/save-edits` | `MANAGER(소유 그룹)`            |        | 저장하면 바로 배포한다. 본문과 규칙은 아래 "편집 저장". `400 INVALID_REFERENCE`, `409 STALE_BASE_VERSION`·`409 VERSION_NOT_READY`·`409 NOT_SYMBOL` (E-23)                                                                           |
+| 폐기 (동작)      | POST   | `/score-versions/{versionId}/discard`    | `AUTHOR(v)` ∨ `ABOVE_AUTHOR(v)` |        | `discard(by)` — 아직 저장하지 않은 버전만(`409 NOT_DRAFT`). 업로드한 첫 버전을 버릴 때 쓴다. 14일 보관 후 하드 삭제                                                                                                                 |
 
-> 2단계 결과: 배포·폐기는 3단계 동작 `publish`·`discard`로 대체 (V4·V5). 구성원은 활성 버전만 보고, 과거 버전은 연습 이력으로만 읽는다.
+> 결과: 구성원은 활성 버전만 보고, 과거 버전은 연습 이력으로만 읽는다. v1.3부터 서버에 편집 초안이 없다 — `DRAFT`는 업로드하고 아직 저장하지 않은 첫 버전뿐이고, 저장하지 않은 편집은 앱이 들고 있다 (O-12).
+
+##### 편집 저장 — `save-edits`
+
+```json
+{
+  "baseVersionStatus": "ACTIVE",
+  "changeSummary": "12마디 셈여림 변경",
+  "measures": [{ "measureId": "<uuid>", "isExcluded": true }],
+  "musicElements": {
+    "create": [
+      {
+        "measureId": "<uuid>",
+        "beatOffset": 0,
+        "duration": 0,
+        "valuePayload": {},
+        "sourcePosition": {}
+      }
+    ],
+    "update": [
+      {
+        "elementId": "<uuid>",
+        "valuePayload": {},
+        "beatOffset": 1.5,
+        "duration": 0.5
+      }
+    ],
+    "delete": ["<elementId>"]
+  },
+  "annotations": {
+    "create": [
+      {
+        "measureId": "<uuid>",
+        "sourcePosition": {},
+        "annotationType": "MEMO",
+        "contentPayload": {}
+      }
+    ],
+    "delete": ["<annotationId>"]
+  }
+}
+```
+
+- **보내는 값.** 앱은 편집 화면을 열 때 본 버전을 경로에, 그 상태를 `baseVersionStatus`(`DRAFT`·`ACTIVE`)에 넣는다. 최상위 필수 값은 `baseVersionStatus`뿐이고, 나머지는 없거나 `null`이면 빈 것이다. 되돌린 편집은 보내지 않는다.
+- **항목의 필수 값.** `measures[]`는 두 값 모두, `musicElements.create[]`는 다섯 값 모두, `musicElements.update[]`는 `elementId`와 나머지 셋 가운데 하나 이상, `annotations.create[]`는 `sourcePosition`·`annotationType`·`contentPayload`다. `annotations.create[].measureId`가 없으면 마디에 붙지 않은 필기다.
+- **적용 규칙.** ID는 모두 경로 버전의 것이다. 추가하는 요소는 항상 `SYMBOL`·`USER_ADDED`이고(E-6), 정정은 `correct(payload)`를 따르며, 추가하는 필기는 항상 `SHARED`이고 작성자는 요청자다. 공유 필기는 작성자가 아니어도 지울 수 있다(E-24).
+- **경로 버전이 `ACTIVE`면** 새 버전을 만든다. 원본 파일 행·마디·요소(E-13)와 지우지 않은 `SHARED` 필기(E-24)를 옮기고, 편집을 적용하고, 배포한다. 새 버전의 `baseVersionId`는 경로 버전, `createdBy`와 `publishedBy`는 요청자다. 편집이 하나도 없으면 새 버전을 만들지 않고 그 버전을 돌려준다(`changeSummary`는 무시한다).
+- **경로 버전이 `DRAFT`면**(업로드하고 아직 저장하지 않은 첫 버전) 그 버전에 편집을 적용하고 배포한다. 작성자가 아닌 관리자도 저장할 수 있다. `changeSummary`는 보냈을 때만 바꾼다.
+- **배포에 따르는 일.** 이전 활성 버전은 `SUPERSEDED`가 되고 진행 중이던 `RECOGNITION` 작업은 끝난다(`version_superseded`). `ACCOMPANIMENT` 작업을 자동 요청하고(E-7) 구성원의 개인 필기를 새 버전으로 옮긴다(E-16). 준비 상태가 `READ_ONLY`·`NEEDS_REVIEW`여도 저장할 수 있다.
+- **응답.** `200`과 활성이 된 `ScoreVersion`. 새 버전의 `measureId`·`elementId`·`annotationId`는 이전 버전과 다르므로 앱은 응답의 `versionId`로 마디·요소·필기를 다시 불러온다.
+
+오류는 다음 순서로 검사한다. 필수 값 누락 같은 형식 오류 `400`은 이보다 먼저다.
+
+1. `404` 버전을 볼 수 없다. `403` 볼 수 있지만 관리자가 아니다.
+2. `409 STALE_BASE_VERSION` 경로 버전의 지금 상태가 `baseVersionStatus`와 다르다. 다른 사람이 먼저 저장했거나 같은 요청을 다시 보낸 경우다. 그 악보에 활성 버전이 있으면 그 버전의 `publishedBy`(비어 있으면 뺀다)와 배포 시각 `publishedAt`을 문제 본문에 함께 준다.
+3. `409 VERSION_NOT_READY` 인식 중이다(`readiness: RECOGNIZING`).
+4. `400 INVALID_REFERENCE` ID가 경로 버전의 것이 아니다, 같은 ID가 두 번 나온다(`update`와 `delete`에 나뉜 경우 포함), 지울 필기가 `SHARED`가 아니다.
+5. `409 NOT_SYMBOL` 지울 요소가 `SYMBOL`이 아니다.
 
 #### 5.9 ScoreFile — `/score-files`
 
@@ -418,48 +481,43 @@
 
 #### 5.11 Measure — `/measures`
 
-| 필드            | 타입    | 필수 | 변경 경로                      | ERD              | 비고           |
-| --------------- | ------- | ---- | ------------------------------ | ---------------- | -------------- |
-| `measureId`     | uuid    | ✓    | 서버                           | `measure_id`     |                |
-| `versionId`     | uuid    | ✓    | 경로                           | `version_id`     |                |
-| `scorePartId`   | uuid    | ✓    | 서버(인식)                     | `score_part_id`  |                |
-| `stableKey`     | string  | ✓    | 서버(인식)                     | `stable_key`     | 버전 간 대응키 |
-| `displayNumber` | string  | ✓    | 서버(인식)                     | `display_number` |                |
-| `playOrder`     | integer | ✓    | 서버(인식)                     | `play_order`     |                |
-| `isExcluded`    | boolean | ✓    | 연산:`exclude()`·`include()` ⚠ | `is_excluded`    |                |
+| 필드            | 타입    | 필수 | 변경 경로  | ERD              | 비고           |
+| --------------- | ------- | ---- | ---------- | ---------------- | -------------- |
+| `measureId`     | uuid    | ✓    | 서버       | `measure_id`     |                |
+| `versionId`     | uuid    | ✓    | 경로       | `version_id`     |                |
+| `scorePartId`   | uuid    | ✓    | 서버(인식) | `score_part_id`  |                |
+| `stableKey`     | string  | ✓    | 서버(인식) | `stable_key`     | 버전 간 대응키 |
+| `displayNumber` | string  | ✓    | 서버(인식) | `display_number` |                |
+| `playOrder`     | integer | ✓    | 서버(인식) | `play_order`     |                |
+| `isExcluded`    | boolean | ✓    | 편집 저장  | `is_excluded`    |                |
 
-| 연산        | Method | Path                                   | 권한                | 페이지 | 비고                                                  |
-| ----------- | ------ | -------------------------------------- | ------------------- | ------ | ----------------------------------------------------- |
-| 목록        | GET    | `/score-versions/{versionId}/measures` | `VERSION_VIEWER(v)` |        | 쿼리 `scorePartId` 필터                               |
-| 조회        | GET    | `/measures/{measureId}`                | `VERSION_VIEWER(v)` |        |                                                       |
-| 제외 (동작) | POST   | `/measures/{measureId}/exclude`        | `AUTHOR(v)`         |        | `exclude()` — 초안 버전만(`409 NOT_DRAFT`) (EDIT-004) |
-| 포함 (동작) | POST   | `/measures/{measureId}/include`        | `AUTHOR(v)`         |        | `include()` — 초안 버전만(`409 NOT_DRAFT`)            |
+| 연산 | Method | Path                                   | 권한                | 페이지 | 비고                    |
+| ---- | ------ | -------------------------------------- | ------------------- | ------ | ----------------------- |
+| 목록 | GET    | `/score-versions/{versionId}/measures` | `VERSION_VIEWER(v)` |        | 쿼리 `scorePartId` 필터 |
+| 조회 | GET    | `/measures/{measureId}`                | `VERSION_VIEWER(v)` |        |                         |
 
-> 2단계 결과: 마디는 인식 결과가 만들고 사람이 추가·삭제하지 않는다 (ME2·ME5, EDIT-004). 제외·포함은 3단계 동작 `exclude`·`include`로 대체 (ME4).
+> 결과: 마디는 인식 결과가 만들고 사람이 추가·삭제하지 않는다 (ME2·ME5, EDIT-004). 연습에서 빼고 다시 넣는 일은 편집 저장의 `measures`로 한다 (§5.8, E-23).
 
 #### 5.12 MusicElement — `/music-elements`
 
 | 필드                | 타입   | 필수 | 변경 경로 | ERD                  | 비고                                                                                                                                  |
 | ------------------- | ------ | ---- | --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `elementId`         | uuid   | ✓    | 서버      | `element_id`         |                                                                                                                                       |
-| `measureId`         | uuid   | ✓    | 경로      | `measure_id`         |                                                                                                                                       |
+| `measureId`         | uuid   | ✓    | 생성만    | `measure_id`         |                                                                                                                                       |
 | `stableKey`         | string | ✓    | 서버      | `stable_key`         | 인식 요소는 인식기가, 사용자가 추가한 기호는 서버가 `usr-{UUIDv7}`로 생성 (E-6)                                                       |
 | `elementType`       | enum   | ✓    | 생성만    | `element_type`       |                                                                                                                                       |
-| `beatOffset`        | number | ✓    | 입력      | `beat_offset`        |                                                                                                                                       |
-| `duration`          | number | ✓    | 입력      | `duration`           |                                                                                                                                       |
-| `valuePayload`      | object | ✓    | 입력      | `value_payload`      | 정정 대상                                                                                                                             |
+| `beatOffset`        | number | ✓    | 편집 저장 | `beat_offset`        |                                                                                                                                       |
+| `duration`          | number | ✓    | 편집 저장 | `duration`           |                                                                                                                                       |
+| `valuePayload`      | object | ✓    | 편집 저장 | `value_payload`      | 정정 대상                                                                                                                             |
 | `sourcePosition`    | object | ✓    | 생성만    | `source_position`    | 원본 페이지·좌표                                                                                                                      |
 | `recognitionStatus` | enum   | ✓    | 서버      | `recognition_status` | §2 값. 정정하면 `CORRECTED`, 사용자가 추가한 기호는 `USER_ADDED`, `UNCERTAIN`은 인식 워커만. `uncertainElementCount` = `UNCERTAIN` 수 |
 
-| 연산 | Method | Path                                         | 권한                | 페이지 | 비고                                                                                                                                                  |
-| ---- | ------ | -------------------------------------------- | ------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록 | GET    | `/score-versions/{versionId}/music-elements` | `VERSION_VIEWER(v)` |        | 버전의 모든 요소를 한 번에. 쿼리 `scorePartId` 필터                                                                                                   |
-| 생성 | POST   | `/measures/{measureId}/music-elements`       | `AUTHOR(v)`         |        | `elementType=SYMBOL`만(`400`), 초안 버전만(`409 NOT_DRAFT`), 인식이 끝난 뒤에만(`409 VERSION_NOT_READY`) (E2)                                         |
-| 조회 | GET    | `/music-elements/{elementId}`                | `VERSION_VIEWER(v)` |        |                                                                                                                                                       |
-| 수정 | PATCH  | `/music-elements/{elementId}`                | `AUTHOR(v)`         |        | 정정 `correct(payload)` — 본문 `valuePayload`·`beatOffset`·`duration`. 초안 버전만(`409 NOT_DRAFT`), 인식이 끝난 뒤에만(`409 VERSION_NOT_READY`) (E4) |
-| 삭제 | DELETE | `/music-elements/{elementId}`                | `AUTHOR(v)`         |        | `SYMBOL` 요소만(`409 NOT_SYMBOL`), 초안 버전만(`409 NOT_DRAFT`), 인식이 끝난 뒤에만(`409 VERSION_NOT_READY`). 행 삭제 (E5)                            |
+| 연산 | Method | Path                                         | 권한                | 페이지 | 비고                                                |
+| ---- | ------ | -------------------------------------------- | ------------------- | ------ | --------------------------------------------------- |
+| 목록 | GET    | `/score-versions/{versionId}/music-elements` | `VERSION_VIEWER(v)` |        | 버전의 모든 요소를 한 번에. 쿼리 `scorePartId` 필터 |
+| 조회 | GET    | `/music-elements/{elementId}`                | `VERSION_VIEWER(v)` |        |                                                     |
 
-> 결과: 음표·쉼 같은 구조 요소는 추가·삭제하지 않는다 (EDIT-004). 기호는 평가 기준이 되는 `MusicElement`로 둔다 (EDIT-002·003). 마디별 목록(E1)은 버전 전체 목록으로 바꿨다 — 연습 화면은 마디·요소 두 번의 요청으로 준비된다.
+> 결과: 음표·쉼 같은 구조 요소는 추가·삭제하지 않는다 (EDIT-004). 기호는 평가 기준이 되는 `MusicElement`로 둔다 (EDIT-002·003). 마디별 목록(E1)은 버전 전체 목록으로 바꿨다 — 연습 화면은 마디·요소 두 번의 요청으로 준비된다. 기호 추가·삭제와 요소 정정은 편집 저장의 `musicElements`로 한다 (§5.8, E-23).
 
 #### 5.13 Annotation — `/annotations`
 
@@ -475,15 +533,15 @@
 | `visibility`     | enum    | ✓    | 생성만                   | (개정 18 E-15)    | `PRIVATE` 본인만 · `SHARED` 버전을 보는 모두                                                                                                                          |
 | `detached`       | boolean | ✓    | 서버 / 입력(`false`로만) | (개정 18 E-16)    | 배포 이월 때 대응 마디가 없던 필기면 `true`. 앱은 흐리게 표시하고 "이 마디는 새 버전에서 바뀌었어요" 안내 + \[유지\]·\[삭제\]. \[유지\] = `PATCH { detached: false }` |
 
-| 연산 | Method | Path                                      | 권한                                                                         | 페이지 | 비고                                                                                                                                                                                         |
-| ---- | ------ | ----------------------------------------- | ---------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록 | GET    | `/score-versions/{versionId}/annotations` | `VERSION_VIEWER(v)`                                                          |        | 응답은 `SHARED` 전부 + 요청자 본인의 `PRIVATE`만                                                                                                                                             |
-| 생성 | POST   | `/score-versions/{versionId}/annotations` | `SHARED`: `AUTHOR(v)` · `PRIVATE`: `VERSION_VIEWER(v)`                       |        | `annotate(…)`. `SHARED`는 초안에만, `PRIVATE`는 활성 버전에만 (`409 NOT_DRAFT`·`409 NOT_ACTIVE`)                                                                                             |
-| 조회 | GET    | `/annotations/{annotationId}`             | `SHARED`: `VERSION_VIEWER(v)` · `PRIVATE`: `AUTHOR(a)` ∧ `VERSION_VIEWER(v)` |        | 검토 A10                                                                                                                                                                                     |
-| 수정 | PATCH  | `/annotations/{annotationId}`             | `AUTHOR(a)`                                                                  |        | 본문 `measureId`·`sourcePosition`·`contentPayload`·`detached`(`false`만 허용) (N4). `SHARED`는 초안일 때만(`409 NOT_DRAFT`), `PRIVATE`는 활성 버전일 때만(`409 NOT_ACTIVE`) (검토 A10, E-20) |
-| 삭제 | DELETE | `/annotations/{annotationId}`             | `AUTHOR(a)`                                                                  |        | 행 삭제 (N5). `SHARED`는 초안일 때만(`409 NOT_DRAFT`), `PRIVATE`는 활성 버전일 때만(`409 NOT_ACTIVE`)                                                                                        |
+| 연산 | Method | Path                                      | 권한                                                                         | 페이지 | 비고                                                                                                                                                                                              |
+| ---- | ------ | ----------------------------------------- | ---------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 목록 | GET    | `/score-versions/{versionId}/annotations` | `VERSION_VIEWER(v)`                                                          |        | 응답은 `SHARED` 전부 + 요청자 본인의 `PRIVATE`만                                                                                                                                                  |
+| 생성 | POST   | `/score-versions/{versionId}/annotations` | `VERSION_VIEWER(v)`                                                          |        | `annotate(…)` — `PRIVATE`만(`SHARED`는 `400`), 활성 버전에만(`409 NOT_ACTIVE`). 공유 필기는 편집 저장의 `annotations`로 만든다 (E-23)                                                             |
+| 조회 | GET    | `/annotations/{annotationId}`             | `SHARED`: `VERSION_VIEWER(v)` · `PRIVATE`: `AUTHOR(a)` ∧ `VERSION_VIEWER(v)` |        | 검토 A10                                                                                                                                                                                          |
+| 수정 | PATCH  | `/annotations/{annotationId}`             | `AUTHOR(a)`                                                                  |        | 본문 `measureId`·`sourcePosition`·`contentPayload`·`detached`(`false`만 허용) (N4). `PRIVATE`만, 활성 버전일 때만(`409 NOT_ACTIVE`) (검토 A10, E-20). `SHARED`는 볼 수 있는 사람에게 `403` (E-23) |
+| 삭제 | DELETE | `/annotations/{annotationId}`             | `AUTHOR(a)`                                                                  |        | 행 삭제 (N5). `PRIVATE`만, 활성 버전일 때만(`409 NOT_ACTIVE`). `SHARED`는 볼 수 있는 사람에게 `403` (E-23)                                                                                        |
 
-> 결과: 모두 유지 (EDIT-001). 공개 범위는 `visibility`로 구분한다 — `SHARED`는 편집 권한자가 초안에 쓰고 배포되면 구성원 모두가 보며 `PRIVATE`는 누구나 활성 버전에 쓰고 본인만 본다 (EDIT-007, E-15). 새 버전이 배포되면 `PRIVATE` 필기를 모두 새 활성 버전의 같은 자리로 복사하고 마디가 바뀐 곳의 필기는 `detached: true`로 표시해 사용자가 [유지]·[삭제]를 고르게 한다 (E-16). 설계 전제: 단원은 대부분 버전마다 바로 필기를 따라오므로 옮길 필기는 직전 버전에만 있다.
+> 결과: 모두 유지 (EDIT-001). 공개 범위는 `visibility`로 구분한다 — `SHARED`는 관리자가 편집 저장으로 만들고 지우며 버전을 보는 모두가 보고, `PRIVATE`는 누구나 활성 버전에 쓰고 본인만 본다 (EDIT-007, E-15). 편집을 저장해 새 버전이 되면 지우지 않은 `SHARED` 필기를 그대로 옮기고 (E-24), `PRIVATE` 필기를 모두 새 활성 버전의 같은 자리로 복사하고 마디가 바뀐 곳의 필기는 `detached: true`로 표시해 사용자가 [유지]·[삭제]를 고르게 한다 (E-16). 설계 전제: 단원은 대부분 버전마다 바로 필기를 따라오므로 옮길 필기는 직전 버전에만 있다.
 
 #### 5.14 AccompanimentPart — `/accompaniment-parts`
 
@@ -508,24 +566,26 @@
 
 #### 5.15 PracticeSession — `/practice-sessions`
 
-| 필드                    | 타입      | 필수 | 변경 경로      | ERD                      | 비고                                                                         |
-| ----------------------- | --------- | ---- | -------------- | ------------------------ | ---------------------------------------------------------------------------- |
-| `sessionId`             | uuid      | ✓    | 생성만         | `session_id`             | 앱이 UUIDv7로 만든다 — 멱등 키                                               |
-| `userId`                | uuid      | ✓    | 경로           | `user_id`                |                                                                              |
-| `versionId`             | uuid      | ✓    | 생성만         | `version_id`             | 시작 시 고정                                                                 |
-| `scorePartId`           | uuid      | ✓    | 생성만         | `score_part_id`          | 본인 평가 파트 — 그 버전 악보의 파트만 (§1.5)                                |
-| `rangeSnapshot`         | object    | ✓    | 생성만         | `range_snapshot`         |                                                                              |
-| `bpm`                   | number    | ✓    | 생성만         | `bpm`                    |                                                                              |
-| `judgmentSnapshot`      | object    | ✓    | 생성만         | `judgment_snapshot`      | 내용은 DEC-12                                                                |
-| `accompanimentSnapshot` | object    | ✓    | 생성만         | `accompaniment_snapshot` |                                                                              |
-| `startedAt`             | datetime  | ✓    | 생성만         | `started_at`             | 앱 시각, offset 포함 (E-11)                                                  |
-| `endedAt`               | datetime? |      | 연산:`end()` ⚠ | `ended_at`               | `ENDED`면 앱이 보낸 시각, `ABORTED`면 마지막 회차 종료 시각 (연습 결과 규칙) |
-| `sessionStatus`         | enum      | ✓    | 연산:`end()` ⚠ | `session_status`         | 생성 시 `IN_PROGRESS`                                                        |
-| `creditedSeconds`       | integer   | ✓    | 서버           | `credited_seconds`       | `creditSeconds(policy)` 계산값                                               |
+| 필드                    | 타입      | 필수 | 변경 경로      | ERD                      | 비고                                                                                                                                                    |
+| ----------------------- | --------- | ---- | -------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionId`             | uuid      | ✓    | 생성만         | `session_id`             | 앱이 UUIDv7로 만든다 — 멱등 키                                                                                                                          |
+| `userId`                | uuid      | ✓    | 경로           | `user_id`                |                                                                                                                                                         |
+| `versionId`             | uuid      | ✓    | 생성만         | `version_id`             | 시작 시 고정                                                                                                                                            |
+| `scorePartId`           | uuid      | ✓    | 생성만         | `score_part_id`          | 본인 평가 파트 — 그 버전 악보의 파트만 (§1.5)                                                                                                           |
+| `rangeSnapshot`         | object    | ✓    | 생성만         | `range_snapshot`         | 앱이 정하는 연습 범위. 서버는 내용을 검사하지 않고 받은 그대로 저장하고 돌려준다. 시작·끝 마디의 `measureId`를 `startMeasureId`·`endMeasureId`에 넣는다 |
+| `rangeDisplayNumbers`   | object?   |      | 서버           | (조회 모델)              | 연습 범위의 시작·끝 마디 표시 번호. 아래 "결과 요약과 범위 표시 번호"                                                                                   |
+| `bpm`                   | number    | ✓    | 생성만         | `bpm`                    |                                                                                                                                                         |
+| `judgmentSnapshot`      | object    | ✓    | 생성만         | `judgment_snapshot`      | 내용은 DEC-12                                                                                                                                           |
+| `accompanimentSnapshot` | object    | ✓    | 생성만         | `accompaniment_snapshot` |                                                                                                                                                         |
+| `startedAt`             | datetime  | ✓    | 생성만         | `started_at`             | 앱 시각, offset 포함 (E-11)                                                                                                                             |
+| `endedAt`               | datetime? |      | 연산:`end()` ⚠ | `ended_at`               | `ENDED`면 앱이 보낸 시각, `ABORTED`면 마지막 회차 종료 시각 (연습 결과 규칙)                                                                            |
+| `sessionStatus`         | enum      | ✓    | 연산:`end()` ⚠ | `session_status`         | 생성 시 `IN_PROGRESS`                                                                                                                                   |
+| `creditedSeconds`       | integer   | ✓    | 서버           | `credited_seconds`       | `creditSeconds(policy)` 계산값                                                                                                                          |
+| `resultSummary`         | object?   |      | 서버           | (조회 모델)              | 리포트에서 읽은 결과 요약. 아래 "결과 요약과 범위 표시 번호"                                                                                            |
 
 | 연산               | Method | Path                                      | 권한                         | 페이지 | 비고                                                                                                                                                                                                                                                                         |
 | ------------------ | ------ | ----------------------------------------- | ---------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 목록               | GET    | `/users/{userId}/practice-sessions`       | `SELF`                       | ✓      | 연습 이력                                                                                                                                                                                                                                                                    |
+| 목록               | GET    | `/users/{userId}/practice-sessions`       | `SELF`                       | ✓      | 연습 이력. 항목마다 `resultSummary`와 `rangeDisplayNumbers`가 있어 리포트나 마디를 따로 조회하지 않아도 된다                                                                                                                                                                 |
 | 연습시간 통계      | GET    | `/users/{userId}/practice-stats`          | `SELF`                       |        | 쿼리 `from`·`to`(날짜). 응답 `{ totalSeconds, daily: [{ date, seconds }] }` — 날짜는 `User.timezone` 기준, 자정을 넘긴 세션은 시작한 날에 귀속 (HIST-004). 기간은 최대 365일(양끝 포함), `from`은 가입일 이상, `to`는 오늘 이하(`User.timezone`), `from <= to`. 어기면 `400` |
 | 전체 기간 연습시간 | GET    | `/users/{userId}/practice-stats/lifetime` | `SELF`                       |        | 응답 `{ totalSeconds }` — 계정의 모든 세션 인정 시간 합. 1년을 넘는 합계는 이 연산으로 조회한다 (HIST-004, v1.1)                                                                                                                                                             |
 | 생성               | POST   | `/users/{userId}/practice-sessions`       | `SELF` ∧ `VIEWER(소유 그룹)` |        | `begin(…)` (SEQ-02 2\~4). 먼저 멱등 판정 — 같은 `sessionId`가 있으면 본문이 같을 때 `200` + 기존 세션, 다르면 `409 SESSION_ID_CONFLICT` (§1.5). 새 세션이면 활성 버전만(`409 VERSION_NOT_ACTIVE`), 연습 준비가 안 된 버전이면 `409 VERSION_NOT_READY`                        |
@@ -534,6 +594,36 @@
 | 종료 (동작)        | POST   | `/practice-sessions/{sessionId}/end`      | `SELF`                       |        | `end` — 본문 `status`(`ENDED`·`ABORTED`)·`endedAt`(`ENDED`일 때 필수). 응답 `{ session, report }` — 회차가 0개면 `report: null`. 이미 닫힌 세션에 다시 부르면 처음 결과를 그대로 돌려준다 — 저장 재시도는 같은 요청 재전송 (HIST-006)                                        |
 
 > 결과: 시작 설정은 스냅샷이라 불변 (§7.2-4). 종료는 동작 `end`로 대체 (P4). 앱이 꺼져 `end`가 오지 않으면 앱이 다음 실행 때 `end(ABORTED)`를 보내거나 서버가 세션 시작 후 일정 시간(운영 설정값, 초기 12시간)이 지나도 진행 중인 세션을 `ABORTED`로 닫는다 (E-12). 개인 결과는 본인만 조회.
+
+##### 결과 요약과 범위 표시 번호 (v1.3)
+
+`PracticeSession`을 돌려주는 네 연산(목록, 조회, 생성, 종료의 `session`)이 모두 두 필드를 준다. 값이 `null`이어도 키는 있다.
+
+```json
+{
+  "rangeDisplayNumbers": { "start": "12", "end": "20" },
+  "resultSummary": {
+    "accuracy": 0.2,
+    "judgmentCounts": {
+      "WITHIN": 1,
+      "OUT_OF_RANGE": 2,
+      "MISSED": 2,
+      "DEFERRED": 1,
+      "UNSUPPORTED": 0,
+      "NOT_EVALUATED": 0
+    },
+    "problemMeasureCount": 3,
+    "problemRangeCount": 2
+  }
+}
+```
+
+- **`rangeDisplayNumbers`:** `rangeSnapshot.startMeasureId`·`endMeasureId`가 가리키는 마디의 `displayNumber`(문자열). 두 마디가 모두 그 세션의 버전·파트에 속할 때만 값이 있고, 하나라도 아니면 전체가 `null`이다. 두 키가 없거나 틀려도 세션은 만들어진다.
+- **`resultSummary`:** 같은 세션의 리포트와 값이 같다. 리포트가 없는 세션(진행 중, 회차 0개로 종료)과 v1.3 전에 만든 리포트의 세션은 전체가 `null`이다.
+- **`accuracy`:** `WITHIN / (WITHIN + OUT_OF_RANGE + MISSED)`. 반올림하지 않은 0 이상 1 이하의 수이고, 판정한 항목이 없으면 `null`이다. 판정 보류·미지원·평가 대상 아님은 계산에 넣지 않으므로 앱은 `judgmentCounts`로 함께 보여 준다 (REPORT-003).
+- **`judgmentCounts`:** 판정 상태별 피드백 개수. 지표를 구분하지 않고 더하며 여섯 값이 항상 모두 있다.
+- **`problemMeasureCount`:** 세션 파트의 마디 가운데 `OUT_OF_RANGE` 또는 `MISSED` 피드백이 하나라도 있는 마디의 수. 마디마다 한 번만 센다.
+- **`problemRangeCount`:** 리포트 `problemRanges.ranges`의 개수.
 
 #### 5.16 PracticeRun — `/practice-runs`
 
@@ -578,13 +668,13 @@
 
 #### 5.18 PracticeReport — `/practice-sessions/{sessionId}/practice-report` (1:1 · 단수)
 
-| 필드              | 타입   | 필수 | 변경 경로           | ERD                | 비고                 |
-| ----------------- | ------ | ---- | ------------------- | ------------------ | -------------------- |
-| `reportId`        | uuid   | ✓    | 서버                | `report_id`        |                      |
-| `sessionId`       | uuid   | ✓    | 경로                | `session_id`       | UK — 세션당 최대 1건 |
-| `coveragePayload` | object | ✓    | 연산:`generate()` ⚠ | `coverage_payload` |                      |
-| `summaryPayload`  | object | ✓    | 연산:`generate()` ⚠ | `summary_payload`  |                      |
-| `problemRanges`   | object | ✓    | 연산:`generate()` ⚠ | `problem_ranges`   |                      |
+| 필드              | 타입   | 필수 | 변경 경로           | ERD                | 비고                                        |
+| ----------------- | ------ | ---- | ------------------- | ------------------ | ------------------------------------------- |
+| `reportId`        | uuid   | ✓    | 서버                | `report_id`        |                                             |
+| `sessionId`       | uuid   | ✓    | 경로                | `session_id`       | UK — 세션당 최대 1건                        |
+| `coveragePayload` | object | ✓    | 연산:`generate()` ⚠ | `coverage_payload` | 평가한 마디와 평가하지 않은 마디            |
+| `summaryPayload`  | object | ✓    | 연산:`generate()` ⚠ | `summary_payload`  | 지표별 판정 개수, 평균 신뢰도, 문제 마디 수 |
+| `problemRanges`   | object | ✓    | 연산:`generate()` ⚠ | `problem_ranges`   | 다시 연습할 구간                            |
 
 | 연산 | Method | Path                                             | 권한   | 페이지 | 비고         |
 | ---- | ------ | ------------------------------------------------ | ------ | ------ | ------------ |
@@ -592,21 +682,54 @@
 
 > 결과: 조회만 남겼다 (PR1). 리포트는 `end`가 서버에서 생성한다 (SEQ-02 11) — 회차가 1개 이상이면 `ENDED`·`ABORTED` 모두 생성, 0개면 만들지 않는다. 저장 재시도는 `end` 재전송. 생성·저장 상태 필드는 없다 (E-14). 문제 구간을 다시 연습할 때는 앱이 활성 버전 마디와 `stableKey`로 대응시키고 대응 마디가 없으면 "현재 버전에서 이 구간이 바뀌었습니다"라고 안내한다 (REPORT-004).
 
+##### 리포트 payload v1 형식
+
+세 payload에 모두 `schemaVersion: 1`이 있다.
+
+```json
+{
+  "coveragePayload": {
+    "schemaVersion": 1,
+    "evaluatedMeasureIds": ["<measureId>"],
+    "unevaluatedMeasureIds": ["<measureId>"]
+  },
+  "summaryPayload": {
+    "schemaVersion": 1,
+    "byMetricType": { "PITCH": { "WITHIN": 1, "OUT_OF_RANGE": 2 } },
+    "averageConfidence": 0.9,
+    "problemMeasureCount": 3
+  },
+  "problemRanges": {
+    "schemaVersion": 1,
+    "ranges": [{ "fromMeasureId": "<measureId>", "toMeasureId": "<measureId>" }]
+  }
+}
+```
+
+- **`evaluatedMeasureIds`:** `WITHIN`·`OUT_OF_RANGE`·`MISSED` 피드백이 하나라도 있는 마디. 나머지 마디는 `unevaluatedMeasureIds`에 있다. 평가하지 않은 제외 마디는 어느 쪽에도 없다.
+- **`byMetricType`:** 지표마다 판정 상태별 피드백 개수. 0개인 상태는 키가 없다.
+- **`averageConfidence`:** 피드백 신뢰도의 평균. 피드백이 없으면 `null`.
+- **`problemMeasureCount`:** §5.15와 같은 값. v1.3부터 만든 리포트에만 있다. 필드를 더한 것이라 `schemaVersion`은 1 그대로다.
+- **`ranges`:** 문제 마디(`OUT_OF_RANGE`·`MISSED`)가 연주 순서로 이어진 구간. 평가하지 않은 제외 마디는 건너뛴다.
+
 ## 6. 열린 항목 (다음 단계에서 결정)
 
-| #    | 항목                                                                                                 | 단계 | 근거                            |
-| ---- | ---------------------------------------------------------------------------------------------------- | ---- | ------------------------------- |
-| O-1  | ~~값 목록이 없는 enum 5개~~ → **해결: 상태 2개 확정, 리포트 상태 2개 삭제, `metricType`은 문자열**   | —    | ERD에 값 없음                   |
-| O-2  | ~~회차·피드백 전송 시점~~ → **해결: 회차마다 피드백과 함께 저장**                                    | —    | SEQ-01·02 "확정 전 결정할 사항" |
-| O-3  | ~~세션 ID 생성 주체~~ → **해결: 앱이 UUIDv7 생성, 같은 ID 재요청은 기존 세션 반환**                  | —    | HIST-006                        |
-| O-4  | ~~회차 시각 기준~~ → **해결: 연습 시각은 모두 앱 시계, offset 포함, 서버가 UTC 저장**                | —    | 개정 17                         |
-| O-5  | ~~버전 전체 요소 조회~~ → **해결: `GET /score-versions/{versionId}/music-elements`**                 | —    | SEQ-01 4\~6                     |
-| O-6  | ~~`end` 사유·중단 리포트~~ → **해결: 사유 없이 `ENDED`·`ABORTED`만, 회차 1개 이상이면 리포트 생성**  | —    | 클래스 04 결정 사항             |
-| O-7  | ~~다중 파일과 인식 시점~~ → **해결: 파일 배열을 한 번에 등록, 등록 후 인식 1회**                     | —    | 작업 상태 규칙                  |
-| O-8  | ~~필기 공개 범위~~ → **해결: `visibility` 필드 (E-15), 배포 시 개인 필기 이월 (E-16)**               | —    | EDIT-007                        |
-| O-9  | ~~꺼진 앱의 세션 정리~~ → **해결: 앱 보고 + 서버 정리 둘 다 (E-12)**                                 | —    | 연습 결과 규칙                  |
-| O-10 | ~~업로드 제한 값~~ → **해결: 운영 설정값 + 초기값. HEIC 디코딩은 AI 워커와 확인 필요**               | —    | SCORE-001                       |
-| O-11 | ~~파생 버전의 원본 파일~~ → **해결: `derive`가 `ScoreFile` 행 복사, 파생 버전에는 등록 불가 (E-13)** | —    | ERD                             |
+| #    | 항목                                                                                                    | 단계 | 근거                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------- |
+| O-1  | ~~값 목록이 없는 enum 5개~~ → **해결: 상태 2개 확정, 리포트 상태 2개 삭제, `metricType`은 문자열**      | —    | ERD에 값 없음                                           |
+| O-2  | ~~회차·피드백 전송 시점~~ → **해결: 회차마다 피드백과 함께 저장**                                       | —    | SEQ-01·02 "확정 전 결정할 사항"                         |
+| O-3  | ~~세션 ID 생성 주체~~ → **해결: 앱이 UUIDv7 생성, 같은 ID 재요청은 기존 세션 반환**                     | —    | HIST-006                                                |
+| O-4  | ~~회차 시각 기준~~ → **해결: 연습 시각은 모두 앱 시계, offset 포함, 서버가 UTC 저장**                   | —    | 개정 17                                                 |
+| O-5  | ~~버전 전체 요소 조회~~ → **해결: `GET /score-versions/{versionId}/music-elements`**                    | —    | SEQ-01 4\~6                                             |
+| O-6  | ~~`end` 사유·중단 리포트~~ → **해결: 사유 없이 `ENDED`·`ABORTED`만, 회차 1개 이상이면 리포트 생성**     | —    | 클래스 04 결정 사항                                     |
+| O-7  | ~~다중 파일과 인식 시점~~ → **해결: 파일 배열을 한 번에 등록, 등록 후 인식 1회**                        | —    | 작업 상태 규칙                                          |
+| O-8  | ~~필기 공개 범위~~ → **해결: `visibility` 필드 (E-15), 배포 시 개인 필기 이월 (E-16)**                  | —    | EDIT-007                                                |
+| O-9  | ~~꺼진 앱의 세션 정리~~ → **해결: 앱 보고 + 서버 정리 둘 다 (E-12)**                                    | —    | 연습 결과 규칙                                          |
+| O-10 | ~~업로드 제한 값~~ → **해결: 운영 설정값 + 초기값. HEIC 디코딩은 AI 워커와 확인 필요**                  | —    | SCORE-001                                               |
+| O-11 | ~~파생 버전의 원본 파일~~ → **해결: `derive`가 `ScoreFile` 행 복사, 파생 버전에는 등록 불가 (E-13)**    | —    | ERD                                                     |
+| O-12 | ~~편집 초안과 배포를 나누는 방식~~ → **해결: 서버에 편집 초안을 두지 않고, 저장 한 번으로 배포 (E-23)** | —    | 음악 전공 사용자 피드백과 팀 결정(2026-12-23), EDIT-008 |
+
+O-12는 EDIT-008의 수용 기준 "미완성 수정이 구성원의 기준으로 즉시 적용되지 않는다"를 저장 전까지 앱이 편집을 들고 있는 것으로 지킨다.
 
 ## 7. 3단계 연산 처리표
 
@@ -621,12 +744,13 @@
 | `PartGroup.assignLeader(membership)`                                                                                | 추가            | `POST /part-groups/{groupId}/assign-leader`                                       |
 | `PartGroup.deleteGroup()`                                                                                           | 추가            | `POST /part-groups/{groupId}/delete-group`                                        |
 | `Score.activeVersion()`                                                                                             | 추가            | `GET /scores/{scoreId}/active-version`                                            |
-| `ScoreVersion.publish(by)` · `discard(by)`                                                                          | 추가            | `POST /score-versions/{versionId}/publish` · `/discard`                           |
-| `Measure.exclude()` · `include()`                                                                                   | 추가            | `POST /measures/{measureId}/exclude` · `/include`                                 |
+| `ScoreVersion.derive(by)` · `publish(by)`                                                                           | 추가 (v1.3)     | `POST /score-versions/{versionId}/save-edits` 안에서 실행 (E-23)                  |
+| `ScoreVersion.discard(by)`                                                                                          | 추가            | `POST /score-versions/{versionId}/discard`                                        |
+| `Measure.exclude()` · `include()`                                                                                   | 추가 (v1.3)     | `save-edits` 본문의 `measures` (E-23)                                             |
 | `PracticeSession.end(status)`                                                                                       | 추가            | `POST /practice-sessions/{sessionId}/end`                                         |
 | `PracticeReport.retrySave()`                                                                                        | 엔드포인트 없음 | 회차 저장·`end`를 멱등하게 만들고 앱이 같은 요청을 다시 보낸다                    |
 | `Measure.counterpartIn(version)`                                                                                    | 엔드포인트 없음 | 앱이 활성 버전 마디와 `stableKey`로 대응시킨다 (REPORT-004)                       |
-| `MusicElement.correct(payload)`                                                                                     | 반영됨          | `PATCH /music-elements/{elementId}` (E4)                                          |
+| `MusicElement.correct(payload)`                                                                                     | 반영됨 (v1.3)   | `save-edits` 본문의 `musicElements.update` (E-23)                                 |
 | `PracticeRun.close()`                                                                                               | 반영됨          | 회차 저장 본문의 `endedAt` (R2)                                                   |
 | `PracticeReport.problemRanges()`                                                                                    | 엔드포인트 없음 | 리포트 응답의 `problemRanges` 필드                                                |
 | `AccompanimentPart.isPlayable()`                                                                                    | 엔드포인트 없음 | 응답의 `availabilityStatus`로 판단                                                |
@@ -637,11 +761,11 @@
 | `MusicElement.markUncertain()` · `AccompanimentPart.attachPlayback(ref)`                                            | 엔드포인트 없음 | 워커 결과 핸들러 전용                                                             |
 | `ProcessingJob.applyResult`·`fail`·`retry` · `JobService.onResult`·`onFailure` · `JobResultHandler.handles`·`apply` | 엔드포인트 없음 | SQS 결과 메시지 경로. 앱 API가 아니다 (아키텍처)                                  |
 
-**클래스 연산 밖의 3단계 추가분:** 로그인·토큰 갱신·로그아웃(§5.0), 비밀번호 변경, 업로드 URL 발급, 준비 상태(`readiness` 필드), 연습시간 통계, 전체 기간 연습시간(v1.1), 홈 악보 목록, 공지 모아 보기, 버전 전체 요소 조회. 이메일 인증·비밀번호 재설정은 다음 MVP(§9).
+**클래스 연산 밖의 3단계 추가분:** 로그인·토큰 갱신·로그아웃(§5.0), 비밀번호 변경, 업로드 URL 발급, 준비 상태(`readiness` 필드), 연습시간 통계, 전체 기간 연습시간(v1.1), 홈 악보 목록, 공지 모아 보기, 버전 전체 요소 조회, 편집 저장(v1.3). 이메일 인증·비밀번호 재설정은 다음 MVP(§9).
 
 ## 8. 2단계 판정 기록
 
-1단계 엔드포인트 92개 각각의 판정. 근거는 `erd.mmd` 개정 17 주석·`entities.md` §2.1 규칙 이름, 요구사항 ID, 시퀀스 메시지 번호다. 판정은 §5 표에 반영했다.
+1단계 엔드포인트 92개 각각의 판정. 근거는 `erd.mmd` 개정 17 주석·`entities.md` §2.1 규칙 이름, 요구사항 ID, 시퀀스 메시지 번호다. 판정은 §5 표에 반영했다. v1.3에서 없앤 연산(V4·E2·E4·E5)도 이 기록에는 그때의 판정으로 남겨 둔다 — 지금 연산은 §5와 E-23을 따른다.
 
 | 판정 | 뜻                                                                    |
 | ---- | --------------------------------------------------------------------- |

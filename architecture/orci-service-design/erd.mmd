@@ -1,4 +1,5 @@
-%% 합주온 ERD · 개정 18 · API 명세 v1.0 반영(E-1~E-16) — User.handle → email·password_hash, RefreshToken 추가, 앱 시각 저장, PracticeReport 상태 필드 삭제, Annotation.visibility·detached, removeMember·SYMBOL 추가·삭제, 검토 반영(활성 소속 판정·업로드 검증·PDF 재사용·시각 검사·세션 정리 기준·필기 직렬화·비밀번호 변경) · 2026-11-06
+%% 합주온 ERD · 개정 19 · API 명세 v1.3 반영(E-22~E-24) — PartGroup.kind 추가, 서버에 편집 초안을 두지 않고 편집 저장 한 번으로 배포, SHARED 필기를 새 버전으로 이월 · 2026-12-23
+%% 개정 18 · API 명세 v1.0 반영(E-1~E-16) — User.handle → email·password_hash, RefreshToken 추가, 앱 시각 저장, PracticeReport 상태 필드 삭제, Annotation.visibility·detached, removeMember·SYMBOL 추가·삭제, 검토 반영(활성 소속 판정·업로드 검증·PDF 재사용·시각 검사·세션 정리 기준·필기 직렬화·비밀번호 변경) · 2026-11-06
 %% 개정 17 · 일시정지(RUN-006)는 클라이언트 전용 절차로 채택 — 서버 모델에 상태·연산 없음, 스트릭(HIST-005) 폐기 · 2026-10-24
 %% 개정 16 · User.timezone 추가, 일시정지 기능 제외(pause·resume 삭제), 스트릭 제외 → 일일 연습시간, credited_seconds 산출 확정 · 2026-10-24
 %% 패키지: A 계정·조직 (User·RefreshToken·PartGroup·Membership·Announcement) · B 악보·파트·버전 (Score·ScorePart·Instrument·ScoreVersion·ScoreFile)
@@ -37,14 +38,19 @@
 %%   삭제 상태 표현 (개정 12): PartGroup 에 group_status(활성 · 폐기됨) 를 둔다. deleteGroup 은 group_status 를 폐기됨으로 바꾸고 소유 Score 의 모든 버전(초안·활성·대체됨)을 폐기됨으로 전이한다.
 %%     Score·Announcement 에는 폐기 필드를 두지 않는다 — 악보·공지의 폐기 여부는 소유 그룹의 group_status 로 유도한다 (group_status=폐기됨 인 그룹의 행은 모두 폐기됨). 버전 상태만으로 악보 폐기를 판단하지 않는다. 소속은 deleteGroup 이 membership_status=탈퇴됨 으로 직접 기록한다 (탈퇴 기록, 폐기 필드 아님).
 %%     폐기된 그룹은 subtree()·공지·열람·canManage 대상에서 제외한다. activeVersion() 은 소유 그룹이 폐기됨이면 없음(null)을 돌려준다.
+%%   개인 그룹 (개정 19, E-22): PartGroup.kind ∈ {PERSONAL, ENSEMBLE}. 그룹을 만들 때 앱이 정하고(생략하면 ENSEMBLE) 이후 바뀌지 않는다. 하위 그룹은 항상 ENSEMBLE. PERSONAL 그룹은 항상 1인이라 addMember·createSubGroup 을 거부한다. 개정 19 전에 만든 그룹은 모두 ENSEMBLE 이다.
 %% root_group_id 는 질의 단순화용 비정규화 (최상위는 자기 자신). Membership UK(user_id, root_group_id) WHERE membership_status=활성: 한 악단 트리에서 사용자는 한 번만 활성 소속.
 %% 관리자 규칙: Membership.role ∈ {LEADER, MEMBER}. 그룹당 LEADER 정확히 1건 — UK(group_id) WHERE role=LEADER (최대 1) + 그룹 생성 시 LEADER Membership 동시 생성 (최소 1).
 %%   최상위 그룹의 LEADER = 지휘자, 하위 그룹의 LEADER = 파트장. 초안 작성·배포·공지·수정사항 입력은 모두 LEADER 가 한다. 그 외 역할 없음.
 %%   공지 삭제 (개정 18, E-8): Announcement 는 직접 삭제(행 삭제)할 수 있다. 수정 연산은 없다.
-%% 악보 규칙: 파트보 모델. Score 는 그룹 소유이고 소유 그룹의 LEADER 가 버전을 올린다. 개인 악보 없음 (1인 사용자 = 1인 PartGroup 의 LEADER).
+%% 악보 규칙: 파트보 모델. Score 는 그룹 소유이고 소유 그룹의 LEADER 가 버전을 올린다. 개인 악보 없음 (1인 사용자 = kind=PERSONAL 인 1인 PartGroup 의 LEADER).
+%%   편집 저장 (개정 19, E-23): 서버에 편집 초안을 두지 않는다. 편집은 앱에 모으고, 편집 저장 하나로 활성 버전을 derive 해 편집을 적용하고 publish 한다 (한 트랜잭션, 모두 반영되거나 하나도 반영되지 않는다).
+%%     업로드하고 아직 저장하지 않은 첫 버전은 derive 없이 그 버전에 적용하고 배포한다. 권한은 canManage 이고 작성자인지는 보지 않는다.
+%%     앱이 편집을 시작한 버전이 더는 그 상태가 아니면 거부한다 — 먼저 저장한 사람이 우선하고, 동시에 한 편집을 합치지 않는다.
+%%     개정 19부터 초안(version_status=초안)은 업로드하고 아직 저장하지 않은 첫 버전만 뜻한다. 아래 규칙에서 "초안에 쓴다·초안에서 고친다" 는 "편집 저장으로 바꾼다" 로 읽는다.
 %%   편집 범위 Z (개정 8): canManage(target) = role==LEADER && target ∈ 소속 그룹의 subtree(). 소유 그룹 LEADER(파트장)와 모든 상위 그룹 LEADER(최상위는 지휘자)가 초안 작성·배포 가능.
 %%     활성 소속 판정 (개정 18 검토): canManage·열람 범위·상위 LEADER 판정은 membership_status=활성 소속만 본다. 탈퇴한 소속으로 남는 접근은 본인 세션 이력 읽기뿐이다.
-%%   배포는 편집 권한자 모두 가능 (지휘자·해당 파트장). 작성자 created_by, 배포자 published_by 를 따로 기록. 배포 시 기준 버전(base_version_id) 검사는 유지 (동일 사용자의 오래된 요청 방어).
+%%   배포는 편집 권한자 모두 가능 (지휘자·해당 파트장). 작성자 created_by, 배포자 published_by 를 따로 기록. 배포 시 기준 버전(base_version_id) 검사는 유지 (동시에 편집한 두 사람 가운데 나중 저장을 거부한다, 개정 19).
 %%     배포 부수 효과 (개정 18): publish() 는 그 버전의 ACCOMPANIMENT job 을 자동 요청한다 (requested_by 없음, E-7). 또 이전 활성 버전의 PRIVATE 필기를 모두 새 활성 버전으로 복사한다 (E-16) — source_position 은 그대로 두고,
 %%       마디는 stable_key 로 맞추며, 대응 마디가 없으면 measure_id = null · detached = true 로 둔다.
 %%       publish 와 그 악보의 필기 쓰기는 악보 단위로 직렬화한다. 배포 뒤 이전 버전에 대한 PRIVATE 필기 쓰기는 거부한다 — PRIVATE 는 활성 버전에만 쓴다 (개정 18 검토, E-16).
@@ -53,15 +59,16 @@
 %%     파생 원본 공유 (개정 18, E-13): derive 는 기준 버전의 ScoreFile 행을 복사한다 (같은 file_uri, S3 파일은 복사하지 않음). 파생 버전에는 파일을 등록할 수 없다. 한 악보의 모든 버전은 같은 원본 파일을 공유한다.
 %%     원본 등록 (개정 18 검토): 업로드 키는 uploads/{version_id}/{요청자 user_id}/… 접두사로 발급한다. 등록 때 서버가 객체 존재·형식·크기를 검증한 뒤 불변 최종 키로 복사하고 업로드 키를 지운다. file_uri 는 최종 키다.
 %%       파일 배열 등록·RECOGNITION job·outbox 의도는 한 트랜잭션으로 기록하며, 버전당 한 요청만 성공한다.
-%%     초안은 작성자만 수정한다. 폐기(discard, 초안 → 폐기됨)는 작성자 본인 또는 작성자보다 상위 그룹의 LEADER 만 가능 — 파트장은 지휘자의 초안을 폐기할 수 없다.
+%%     폐기(discard, 초안 → 폐기됨)는 작성자 본인 또는 작성자보다 상위 그룹의 LEADER 만 가능 — 파트장은 지휘자의 초안을 폐기할 수 없다.
 %%     "작성자보다 상위 그룹의 LEADER" 는 그 악보에 canManage 가 참이고, 작성자와 같은 악단 트리(root_group_id)의 활성 소속 기준으로 판정한다 (개정 18 검토).
 %%     폐기된 초안 보관 (개정 10): 폐기됨 행과 그에 붙은 ScoreFile·Measure·MusicElement·Annotation·AccompanimentPart·ProcessingJob 은 즉시 삭제하지 않고 보관하며, 구성원 화면에서는 숨긴다 (감사 조회만). 초안은 PracticeSession 을 가질 수 없으므로 연습 이력에는 애초에 나타나지 않는다. 보관 기간 14일 (DEC-14, 개정 13): 폐기 시각 기준 14일 후 행과 S3 산출물(ScoreFile·job.result_ref)을 함께 하드 삭제 — 단 ScoreFile 의 S3 원본은 같은 file_uri 를 가리키는 다른 행이 남아 있으면 지우지 않는다 (개정 18, E-13). 탈퇴 행·탈퇴 사용자의 개인 결과도 같은 14일. 삭제 그룹 자료는 두 층 규칙(내용 행 14일, 세션이 참조하는 구조 행은 보관)을 따른다.
 %%   총보 = 최상위 그룹 소유 Score (전 파트 ScorePart). 편집은 최상위 LEADER(지휘자)만, 열람은 전 단원(최상위 subtree 전체). 총보 변경의 파트보 자동 반영은 없음 — 지휘자가 각 파트보에 직접 반영.
 %%   version_status: 초안 → 활성 → 대체됨, 초안 → 폐기됨, 활성·대체됨 → 폐기됨 (그룹 삭제 시에만). 악보당 활성 버전 최대 1개, 첫 배포 후에는 정확히 1개 — 단 소유 그룹이 폐기됨이면 0개. 초안 최대 1개. 구성원은 활성 버전만 보고, 과거 버전은 PracticeSession.version_id 로 이력에서만 읽기 전용.
-%%   필기 공개 범위 (개정 18, E-15): Annotation.visibility ∈ {PRIVATE, SHARED}. SHARED 는 초안 작성자만 초안에 쓰고, 배포되면 그 버전을 보는 모두에게 보인다. PRIVATE 는 활성 버전에 누구나 쓰고 본인만 본다.
+%%   필기 공개 범위 (개정 18, E-15): Annotation.visibility ∈ {PRIVATE, SHARED}. SHARED 는 관리자가 편집 저장으로 만들고 지우며, 그 버전을 보는 모두에게 보인다. PRIVATE 는 활성 버전에 누구나 쓰고 본인만 본다.
+%%     공유 필기 이월 (개정 19, E-24): 편집 저장은 지우지 않은 SHARED 필기를 작성자와 내용을 유지해 새 버전의 같은 마디로 옮긴다. 작성자가 아닌 관리자도 지울 수 있다.
 %%     detached (boolean, 기본 false) 는 publish 이월 때 대응 마디를 찾지 못한 PRIVATE 필기를 표시한다 (E-16).
 %% 인식 규칙: 인식은 ProcessingJob(RECOGNITION) 으로 비동기 처리. 결과는 Measure·MusicElement 에 stable_key 기준 upsert (멱등). 재인식 없음 — 오류는 정정(READ-008)으로만 고친다. 새 PDF 는 새 Score.
-%%   기호 추가·삭제 (개정 18, E-6): element_type=SYMBOL 요소는 초안 버전에서 사용자가 addSymbol 로 추가하고 removeSymbol 로 삭제할 수 있다. 사용자가 추가한 요소의 stable_key 는 서버가 usr-{UUIDv7} 로 생성한다 — 인식기 키와 이름공간을 나누고, 지웠다 다시 추가하면 새 키다. 인식이 끝나기 전(준비 상태 '인식 중')에는 요소 추가·정정·삭제를 막는다.
+%%   기호 추가·삭제 (개정 18, E-6): element_type=SYMBOL 요소는 편집 저장으로 사용자가 addSymbol 로 추가하고 removeSymbol 로 삭제할 수 있다. 사용자가 추가한 요소의 stable_key 는 서버가 usr-{UUIDv7} 로 생성한다 — 인식기 키와 이름공간을 나누고, 지웠다 다시 추가하면 새 키다. 인식이 끝나기 전(준비 상태 '인식 중')에는 요소 추가·정정·삭제를 막는다.
 %%   ScoreVersion 준비 상태(읽기만 가능·확인 필요·연습 준비 완료)는 최신 RECOGNITION job 상태 + 불확실 요소 수에서 유도하는 조회 모델이다 (entity 필드·연산 아님). ACCOMPANIMENT·PDF_EXPORT 도 같은 entity.
 %%     파생 버전(base_version_id 있음)은 인식 job 이 없으므로 복사된 Measure·MusicElement 의 정정 상태와 원본 버전(base 를 거슬러 올라간 최초 인식 버전)의 RECOGNITION job 을 함께 조회해 유도한다 (개정 16). 준비 상태는 활성·초안 버전에만 계산한다 — 이력 경로로만 읽는 대체됨·폐기됨 버전은 읽기 전용이며 준비 상태를 표시하지 않는다 (원본 삭제로 job 이 없어도 무방).
 %%     (개정 15) job status 는 QUEUED·RUNNING·SUCCEEDED·FAILED 4개. "확인 필요" 는 SUCCEEDED + 불확실 요소 수 > 0 으로 유도하며 별도 상태값(NEEDS_REVIEW)은 두지 않는다. 인식은 ScoreFile 업로드 시 자동 요청한다 (requested_by 없음).
@@ -108,6 +115,7 @@ erDiagram
         string parent_group_id FK "상위 그룹 (선택) · 없으면 최상위 = 악단"
         string root_group_id FK "최상위 그룹 · 비정규화"
         string name "그룹 이름 (악단 또는 파트)"
+        string kind "PERSONAL 개인 그룹 (항상 1인) · ENSEMBLE 악단과 하위 그룹 · 생성 후 불변"
         string group_status "활성 · 폐기됨 (deleteGroup)"
     }
     Membership {
@@ -180,7 +188,7 @@ erDiagram
         json source_position "원본 파일·페이지·좌표"
         string annotation_type "획·메모·표시 기호"
         json content_payload "문장·획·표시 데이터"
-        string visibility "PRIVATE · SHARED · SHARED 는 초안 작성자가 초안에, PRIVATE 는 활성 버전에 본인용"
+        string visibility "PRIVATE · SHARED · SHARED 는 관리자가 편집 저장으로, PRIVATE 는 활성 버전에 본인용"
         boolean detached "대응 마디 없이 이월된 PRIVATE 필기 · 기본 false"
     }
     Announcement {
