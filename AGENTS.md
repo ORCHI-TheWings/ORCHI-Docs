@@ -76,10 +76,10 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 | 경로                     | 내용                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `index.html`             | 서비스 기획과 설계 제안. 14개 기능 사용자 흐름, AWS 아키텍처, ERD·클래스·시퀀스 도식                                                     |
-| `api-spec.md`            | API 명세서 v1.3. 공통 규칙, 권한 술어, enum, 엔드포인트 76개                                                                             |
+| `api-spec.md`            | API 명세서 v1.4. 공통 규칙, 권한 술어, enum, 엔드포인트 76개                                                                             |
 | `openapi.yaml`           | `api-spec.md`의 OpenAPI 3.1 변환본. 둘 중 하나를 고치면 다른 하나도 고친다                                                               |
-| `entities.md`            | Entity 정리 v0.18 (ERD 개정 19). 도식들의 공통 어휘                                                                                      |
-| `erd.mmd`                | Mermaid ERD 개정 19. `scripts/gen-erd.js`의 입력                                                                                         |
+| `entities.md`            | Entity 정리 v0.19 (ERD 개정 20). 도식들의 공통 어휘                                                                                      |
+| `erd.mmd`                | Mermaid ERD 개정 20. `scripts/gen-erd.js`의 입력                                                                                         |
 | `diagrams/architecture/` | 아키텍처 개요(15장)·분석(16장) 도식                                                                                                      |
 | `diagrams/ai-pipeline/`  | AI 파이프라인 도식 01–03, Figma 원본 덤프(`figma-raw.md`), 도식 스킨(`figma-theme.md`)                                                   |
 | `diagrams/erd/`          | ERD 시트 00–05와 전체 필드 시트 (개정 18 기준)                                                                                           |
