@@ -1,7 +1,8 @@
-# 합주온 — Entity 정리 v0.18 (팀 ERD 개정 19 기준)
+# 합주온 — Entity 정리 v0.19 (팀 ERD 개정 20 기준)
 
-> **근거:** `erd.mmd` 개정 19 (2026-12-23) · `api-spec.md` v1.3 §3 (E-1~E-24) · `planning/orci_functional_requirements.md` v0.1 §3.2 / §5.1 / §7 / §8.1.
+> **근거:** `erd.mmd` 개정 20 (2026-12-24) · `api-spec.md` v1.4 §3 (E-1~E-25) · `planning/orci_functional_requirements.md` v0.1 §3.2 / §5.1 / §7 / §8.1.
 > **목적:** ERD·클래스 다이어그램·데이터 흐름도·유즈케이스 UML의 공통 어휘. 필드는 논리 모델이며 SQL DDL이 아니다.
+> **v0.18 → v0.19 변경 (개정 20):** API 명세 v1.4의 E-25 반영. `Score.song_title` 삭제 → 필드 128 → 127. 악보의 이름은 `title` 하나다. 도식(SVG·HTML)은 아직 개정 18 기준이다.
 > **v0.17 → v0.18 변경 (개정 19):** API 명세 v1.3의 E-22·E-23·E-24 반영. `PartGroup.kind`(PERSONAL·ENSEMBLE) 추가 → 필드 127 → 128. 서버에 편집 초안을 두지 않고 편집 저장 한 번으로 새 버전을 만들어 배포한다 — 초안은 업로드하고 아직 저장하지 않은 첫 버전만 뜻한다. 편집 저장은 SHARED 필기를 새 버전으로 옮긴다. 도식(SVG·HTML)은 아직 개정 18 기준이다. 상세는 §2.1.
 > **v0.16 → v0.17 변경 (개정 18):** API 명세 v1.0의 ERD 개정 18 후보 E-1~E-16 반영. `RefreshToken` 신설(패키지 A, `User ||..o{ RefreshToken`) → Entity 18 → 19, 관계 33 → 34. `User.handle` 삭제·`email`(UK, null 허용)·`password_hash` 추가, `PracticeReport.generation_status`·`storage_status` 삭제, `Annotation.visibility`·`detached` 추가 → 필드 120 → 127. 연산 `PartGroup.removeMember`·`Measure.addSymbol`·`MusicElement.removeSymbol`·`RefreshToken.rotate`·`revoke` 추가 → 52 → 57. 세션·회차 시각은 앱 시각 저장, 미완료 세션 서버 정리, 공지·세션 직접 삭제, `derive`의 ScoreFile 복사(S3 공유), `publish`의 반주 자동 요청·PRIVATE 필기 이월. 검토 반영(수치 불변): 탈퇴 계정 요청 거부, 권한 판정은 활성 소속만, 상위 LEADER 폐기 판정 기준, 첫 버전·활성 기준 버전 제약, 업로드 키 검증·최종 키 복사, PDF job 재사용 범위, 앱 시각 순서·미래 시각 검사, 세션 정리 기준을 시작 후 경과 시간으로 변경, publish·필기 쓰기 직렬화, 비밀번호 변경 시 토큰 전부 폐기. 사용자 추가 SYMBOL의 `stable_key` = `usr-{UUIDv7}`·인식 중 요소 편집 금지(E-6 확정), 회차 저장 전 분석 대기·결과 없는 요소는 판정 보류·저장 회차 불변(E-21). 상세는 §2.1.
 > **v0.15 → v0.16 변경 (개정 17, 수치 불변):** 일시정지·재개(RUN-006)는 채택하되 클라이언트 전용 — 연습 진행은 서버와 무관하게 앱 안에서, 서버 모델에 상태·연산 없음. 스트릭(HIST-005)은 폐기. 기획서 RUN-006·HIST-005 행에 반영.
@@ -29,7 +30,7 @@
 | 3   | `PartGroup`             | A                      | 악단 **및** 파트 그룹 (트리: `parent_group_id` 없음 = 최상위 = 악단)                       | group_id · parent_group_id? · root_group_id · name · kind(PERSONAL \| ENSEMBLE) · group_status                                                                                    | ORG-001, §3.1, §3.3                              |
 | 4   | `Membership`            | A                      | 그룹 구성원 역할 (LEADER 1명 + MEMBER; 한 악단 트리에서 사용자는 한 번만)                  | membership_id · user_id · group_id · root_group_id · role(LEADER \| MEMBER) · membership_status(활성 \| 탈퇴됨)                                                                   | AUTH-005, ORG-002/003/007, §6                    |
 | 5   | `Announcement`          | A                      | 공지 (대상 그룹과 그 하위 그룹에 전달, 직접 삭제 가능·수정 없음)                           | announcement_id · group_id · author_id · body · created_at                                                                                                                        | SHARE-002                                        |
-| 6   | `Score`                 | B 악보·파트·버전       | 악보 (그룹 소유, 곡·제목·출처)                                                             | score_id · group_id · title · song_title · source_type                                                                                                                            | SCORE-001/002/006                                |
+| 6   | `Score`                 | B 악보·파트·버전       | 악보 (그룹 소유, 제목·출처)                                                                | score_id · group_id · title · source_type                                                                                                                                         | SCORE-001/002/006                                |
 | 7   | `ScorePart`             | B                      | 연주 파트·성부                                                                             | score_part_id · score_id · instrument_id? · part_name                                                                                                                             | SCORE-006, READ-007, §3.2                        |
 | 8   | `Instrument`            | B                      | 악기 (참조 데이터)                                                                         | instrument_id · name                                                                                                                                                              | READ-007, READ-010                               |
 | 9   | `ScoreVersion`          | B                      | 구조화된 악보 + 배포 버전 (초안/활성/대체됨, 기준 버전; 대상 = Score.group)                | version_id · score_id · base_version_id? · created_by? · published_by? · version_status · created_at · change_summary                                                             | SCORE-005, EDIT-007/008, SHARE-001/004/006, §8.1 |
@@ -124,6 +125,7 @@
 
 | 이전                                                                         | 현재                                                                | 이유                                                                                                                                                                                                                                           |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Score.title`과 `song_title` (v0.18)                                         | `title` 하나 (v0.19)                                                | 악보 등록 화면이 제목을 한 칸으로 받아 두 필드에 같은 값이 들어갔고, 둘의 뜻도 나뉘지 않아서                                                                                                                                                   |
 | 초안에서 편집한 뒤 따로 배포 (v0.17)                                         | 편집 저장 한 번으로 배포 (v0.18)                                    | 음악 전공 사용자에게 초안과 배포를 나누는 과정이 어색하고, 한 번에 다 고친 뒤 저장하므로 중간 저장의 이점이 작다는 피드백                                                                                                                      |
 | 개인 그룹을 구성원 수로 추측 (v0.17)                                         | `PartGroup.kind` (v0.18)                                            | 막 만든 악단에 혼자 있는 관리자를 개인으로 오인하지 않으려고                                                                                                                                                                                   |
 | `PartGroup.leader_membership_id` (v0.4)                                      | `Membership.role` 기준 + 제약 (v0.5)                                | 같은 사실을 두 곳에 두지 않음. 순환 FK 제거                                                                                                                                                                                                    |
@@ -158,13 +160,13 @@
 | 악단 전용 속성 (가입 방식, 소유권 이전) | DEC-07, DEC-13     | 루트 `PartGroup` 행에만 값이 생기면 `Orchestra` 재도입 검토 (개인·악단 구분은 개정 19의 `kind`) |
 | 실시간 피드백                           | LIVE-001~006       | 저장 대상 아님 (세션 중 처리)                                                                   |
 
-### 5.1 개정 19 후 남은 결정 — 영향과 권장안
+### 5.1 개정 20 후 남은 결정 — 영향과 권장안
 
-개정 19 기준 공통 미결 없음. 마지막으로 남았던 사용자 추가 SYMBOL 요소의 `stable_key` 생성 규칙(E-6)은 서버 생성 `usr-{UUIDv7}`로 정해졌다(§2.1 기호 추가·삭제). 시트 고유 항목(클래스 05의 `PdfExportHandler` B측 기록 범위 등)은 각 시트의 '확정 전 결정할 사항' 참조. 운영 설정값(실행 시간 한도 T의 job_type별 초기값 = 실측 P95)은 설계 미결이 아니라 측정 후 설정한다.
+개정 20 기준 공통 미결 없음. 마지막으로 남았던 사용자 추가 SYMBOL 요소의 `stable_key` 생성 규칙(E-6)은 서버 생성 `usr-{UUIDv7}`로 정해졌다(§2.1 기호 추가·삭제). 시트 고유 항목(클래스 05의 `PdfExportHandler` B측 기록 범위 등)은 각 시트의 '확정 전 결정할 사항' 참조. 운영 설정값(실행 시간 한도 T의 job_type별 초기값 = 실측 P95)은 설계 미결이 아니라 측정 후 설정한다.
 
 ## 6. 다이어그램
 
-도식은 개정 18 기준이다(필드 127개). 개정 19의 `PartGroup.kind`와 편집 저장은 `erd.mmd`와 이 문서에만 있고 아직 그리지 않았다.
+도식은 개정 18 기준이다(필드 127개). 개정 19의 `PartGroup.kind`와 편집 저장은 `erd.mmd`와 이 문서에만 있고 아직 그리지 않았다. 개정 20에서 지운 `Score.song_title`은 도식에 남아 있다.
 
 | 파일                                                     | 내용                                                                                                |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
