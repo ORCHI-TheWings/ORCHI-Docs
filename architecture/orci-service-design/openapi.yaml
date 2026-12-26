@@ -3045,7 +3045,7 @@ components:
         partName:
           type: string
           maxLength: 100
-          description: 앞뒤 공백은 지우고 저장한다. 길이는 지운 뒤에 센다
+          description: 앞뒤 공백은 지우고 저장한다
         instrumentId:
           type: [ string, "null" ]
           format: uuid
@@ -3056,7 +3056,7 @@ components:
         partName:
           type: string
           maxLength: 100
-          description: 앞뒤 공백은 지우고 저장한다. 길이는 지운 뒤에 센다
+          description: 앞뒤 공백은 지우고 저장한다
         instrumentId:
           type: [ string, "null" ]
           format: uuid
