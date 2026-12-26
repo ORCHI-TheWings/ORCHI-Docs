@@ -106,3 +106,10 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 | `index.html`         | 명세 설명 가이드. 아키텍처, 처리 흐름, 작업 상태, 데이터 타입 클래스 다이어그램. 빌드 결과물이므로 직접 고치지 않는다    |
 | `diagrams/`          | 가이드 도식의 SVG 사본. 빌드 결과물                                                                                      |
 | `scripts/`           | 가이드 빌드 스크립트. `python3 scripts/build.py`가 두 명세와 `index.template.html`로 `index.html`과 `diagrams/`를 만든다 |
+
+### `datasets/`: 인식 실험 자료
+
+| 경로                    | 내용                                              |
+| ----------------------- | ------------------------------------------------- |
+| `datasets/README.md`    | 자료 목록과 출처. 파일을 더하면 함께 고친다       |
+| `datasets/imslp_parts/` | IMSLP에서 받은 저작권 만료 파트보 스캔. 곡별 폴더 |
