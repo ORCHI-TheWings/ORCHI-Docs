@@ -1,5 +1,7 @@
-# 합주온 — API 명세서 v1.4 (1~4단계 완료)
+# 합주온 — API 명세서 v1.5 (1~4단계 완료)
 
+> **v1.4 → v1.5 (2026-12-26, 백엔드 이슈 #41):** 한 악보의 파트 이름은 서로 다르다(§5.7, E-26). 이미 있는 이름으로 파트를 만들거나 이름을 바꾸면 `409 PART_NAME_DUPLICATED`다. 서버는 `partName`의 앞뒤 공백을 지우고 저장하며, 길이는 최대 100자다. 엔드포인트는 76개 그대로다.
+>
 > **v1.3 → v1.4 (2026-12-24, 백엔드 이슈 #40·#44):** 연습시간 통계의 `from`은 가입일보다 앞이어도 된다(§5.15). 앱은 가입일을 알 수 없어, 가입한 주에 월요일부터 조회하면 `400`을 받았다. 악보의 `songTitle`을 없애고 악보 이름을 `title` 하나로 정리했다(§5.6, E-25). 앱이 두 필드에 같은 값을 보냈고 둘의 뜻도 나뉘지 않았다. 엔드포인트는 76개 그대로다.
 >
 > **v1.2 → v1.3 (2026-12-23, 프론트엔드 요청과 편집 저장):** 편집을 저장하면 바로 배포한다. 서버에 편집 초안을 두지 않고 `POST /score-versions/{versionId}/save-edits` 하나로 새 버전을 만들어 배포한다(§5.8, E-23). 초안 편집용 연산 7개와 공유 필기 쓰기를 없앴고, 공유 필기가 새 버전으로 이어진다(E-24). `PartGroup.kind`로 개인 그룹과 악단을 구분한다(§5.2, E-22). 연습 세션 응답에 결과 요약 `resultSummary`와 연습 범위의 표시 번호 `rangeDisplayNumbers`를 넣었다(§5.15). 리포트 payload의 v1 형식을 적고 `problemMeasureCount`를 더했다(§5.18). 엔드포인트 82개 → 76개.
@@ -126,9 +128,9 @@
 
 **enum이 아닌 필드:** `ComprehensiveFeedback.metricType`은 UPPER_SNAKE 문자열이다. 허용 목록은 분석기 버전(`analyzerVersion`)별 문서로 관리하고 서버는 형식만 검사한다.
 
-## 3. ERD 개정 18·19·20 (반영됨)
+## 3. ERD 개정 18·19·20·21 (반영됨)
 
-명세 작업 중 나온 ERD 변경. E-1부터 E-21은 2026-11-06 `erd.mmd` 개정 18 · `entities.md` v0.17과 ERD·클래스 다이어그램에 반영했다. E-22부터 E-24는 2026-12-23 `erd.mmd` 개정 19 · `entities.md` v0.18에, E-25는 2026-12-24 `erd.mmd` 개정 20 · `entities.md` v0.19에 반영했다. 다이어그램(SVG·HTML)은 아직 개정 18 기준이다.
+명세 작업 중 나온 ERD 변경. E-1부터 E-21은 2026-11-06 `erd.mmd` 개정 18 · `entities.md` v0.17과 ERD·클래스 다이어그램에 반영했다. E-22부터 E-24는 2026-12-23 `erd.mmd` 개정 19 · `entities.md` v0.18에, E-25는 2026-12-24 `erd.mmd` 개정 20 · `entities.md` v0.19에, E-26은 2026-12-26 `erd.mmd` 개정 21 · `entities.md` v0.20에 반영했다. 다이어그램(SVG·HTML)은 아직 개정 18 기준이다.
 
 | #    | 변경                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 근거                        |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
@@ -157,6 +159,7 @@
 | E-23 | 서버에 편집 초안을 두지 않는다. 편집은 앱에 모으고, 편집 저장(`save-edits`) 하나로 새 버전을 만들어 배포한다. 초안 편집용 연산 7개(버전 수정·배포, 마디 제외·포함, 요소 추가·정정·삭제)를 없애고, 버전 생성은 첫 버전만, 필기 연산은 `PRIVATE`만 남긴다. E-6·E-15·E-18의 "초안에서" 규칙은 "편집 저장으로"로 바뀐다. `DRAFT`는 업로드하고 아직 저장하지 않은 첫 버전만 뜻한다                                                                                            | EDIT-008 · O-12             |
 | E-24 | 편집 저장은 지우지 않은 `SHARED` 필기를 작성자와 내용을 유지해 새 버전의 같은 마디로 옮긴다. 공유 필기가 버전을 넘어 남으므로 작성자가 아닌 관리자도 지울 수 있다(그룹을 떠난 사람의 필기도 지울 수 있어야 한다)                                                                                                                                                                                                                                                         | EDIT-007                    |
 | E-25 | `Score.song_title` 삭제. 악보의 이름은 `title` 하나다. 앱의 악보 등록 화면이 제목을 한 칸으로 받아 두 필드에 같은 값이 들어갔고, 둘의 뜻도 나뉘지 않았다                                                                                                                                                                                                                                                                                                                 | SCORE-001 · 백엔드 이슈 #40 |
+| E-26 | 한 악보의 파트 이름은 서로 다르다 — `UK(score_id, part_name)`. 서버는 이름의 앞뒤 공백을 지우고 저장한다. 앱은 파트를 이름으로만 보여 주므로 같은 이름이 둘이면 구분할 수 없다. 같은 파트가 두 번 등록되면 인식된 파트 수와 맞지 않아 인식도 실패한다                                                                                                                                                                                                                    | SCORE-006 · 백엔드 이슈 #41 |
 
 **다이어그램 갱신(반영됨):** SEQ-02는 회차마다 저장하는 흐름(LOOP)과 같은 요청 재전송(ALT)으로 다시 그렸고, SEQ-01 노트의 "종료 때 한 번에 넘긴다고 가정"을 지웠다.
 
@@ -331,21 +334,23 @@
 
 #### 5.7 ScorePart — `/score-parts`
 
-| 필드           | 타입   | 필수 | 변경 경로 | ERD             | 비고 |
-| -------------- | ------ | ---- | --------- | --------------- | ---- |
-| `scorePartId`  | uuid   | ✓    | 서버      | `score_part_id` |      |
-| `scoreId`      | uuid   | ✓    | 경로      | `score_id`      |      |
-| `instrumentId` | uuid?  |      | 입력      | `instrument_id` |      |
-| `partName`     | string | ✓    | 입력      | `part_name`     |      |
+| 필드           | 타입   | 필수 | 변경 경로 | ERD             | 비고                                                                       |
+| -------------- | ------ | ---- | --------- | --------------- | -------------------------------------------------------------------------- |
+| `scorePartId`  | uuid   | ✓    | 서버      | `score_part_id` |                                                                            |
+| `scoreId`      | uuid   | ✓    | 경로      | `score_id`      |                                                                            |
+| `instrumentId` | uuid?  |      | 입력      | `instrument_id` |                                                                            |
+| `partName`     | string | ✓    | 입력      | `part_name`     | 최대 100자. 한 악보 안에서 서로 다르다. 앞뒤 공백은 지우고 저장한다 (E-26) |
 
-| 연산 | Method | Path                            | 권한                                            | 페이지 | 비고                                   |
-| ---- | ------ | ------------------------------- | ----------------------------------------------- | ------ | -------------------------------------- |
-| 목록 | GET    | `/scores/{scoreId}/score-parts` | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                        |
-| 생성 | POST   | `/scores/{scoreId}/score-parts` | `MANAGER(소유 그룹)`                            |        | `addPart(part_name, instrument?)` 대응 |
-| 조회 | GET    | `/score-parts/{scorePartId}`    | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                        |
-| 수정 | PATCH  | `/score-parts/{scorePartId}`    | `MANAGER(소유 그룹)`                            |        | 본문 `partName`·`instrumentId` (SP4)   |
+| 연산 | Method | Path                            | 권한                                            | 페이지 | 비고                                                                                                                            |
+| ---- | ------ | ------------------------------- | ----------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| 목록 | GET    | `/scores/{scoreId}/score-parts` | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                                                                                                                 |
+| 생성 | POST   | `/scores/{scoreId}/score-parts` | `MANAGER(소유 그룹)`                            |        | `addPart(part_name, instrument?)` 대응. 같은 이름의 파트가 있으면 `409 PART_NAME_DUPLICATED`                                    |
+| 조회 | GET    | `/score-parts/{scorePartId}`    | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                                                                                                                 |
+| 수정 | PATCH  | `/score-parts/{scorePartId}`    | `MANAGER(소유 그룹)`                            |        | 본문 `partName`·`instrumentId` (SP4). 다른 파트가 쓰는 이름이면 `409 PART_NAME_DUPLICATED`. 자기 이름을 그대로 보내는 것은 된다 |
 
 > 2단계 결과: 삭제는 없다 — `Measure`·`AccompanimentPart`·`PracticeSession`의 필수 FK를 보호하고 파트는 악보 단위로 보관 (SP5).
+>
+> `409 PART_NAME_DUPLICATED`는 그 이름의 파트가 이미 있다는 뜻일 뿐, 누가 만들었는지는 알려 주지 않는다. 앱이 새로 만든 악보에 서로 다른 이름의 파트를 차례로 만들다가 응답을 받지 못해 같은 요청을 다시 보낸 경우라면, 먼저 보낸 요청이 만든 파트이므로 다음 파트로 넘어간다. 그 밖의 경우에는 다른 이름을 받는다.
 
 #### 5.8 ScoreVersion — `/score-versions`
 
@@ -821,9 +826,9 @@ O-12는 EDIT-008의 수용 기준 "미완성 수정이 구성원의 기준으로
 | S4  | `PATCH /scores/{scoreId}`                          | 축소 | 본문 `title`. `sourceType` 제외. `songTitle`은 v1.4에서 없앴다 (E-25)                                                                                             |
 | S5  | `DELETE /scores/{scoreId}`                         | 삭제 | Score 폐기는 `deleteGroup()`으로만, 폐기 필드 없음 (삭제 상태 표현 규칙)                                                                                          |
 | SP1 | `GET /scores/{scoreId}/score-parts`                | 유지 |                                                                                                                                                                   |
-| SP2 | `POST /scores/{scoreId}/score-parts`               | 유지 | `addPart(part_name, instrument?)`                                                                                                                                 |
+| SP2 | `POST /scores/{scoreId}/score-parts`               | 유지 | `addPart(part_name, instrument?)`. 이름이 겹치면 `409` (v1.5, E-26)                                                                                               |
 | SP3 | `GET /score-parts/{scorePartId}`                   | 유지 |                                                                                                                                                                   |
-| SP4 | `PATCH /score-parts/{scorePartId}`                 | 축소 | 본문 `partName`·`instrumentId`                                                                                                                                    |
+| SP4 | `PATCH /score-parts/{scorePartId}`                 | 축소 | 본문 `partName`·`instrumentId`. 이름이 겹치면 `409` (v1.5, E-26)                                                                                                  |
 | SP5 | `DELETE /score-parts/{scorePartId}`                | 삭제 | `Measure`·`AccompanimentPart`·`PracticeSession`의 필수 FK. 파트는 악보 단위로 보관 (폐기 초안 보관 규칙)                                                          |
 | V1  | `GET /scores/{scoreId}/score-versions`             | 유지 | SHARE-006 배포 이력. 구성원에게는 활성 버전만(4단계 권한). `activeVersion()` 조회는 3단계                                                                         |
 | V2  | `POST /scores/{scoreId}/score-versions`            | 유지 | `createVersion()`·`derive()`. 열린 초안이 있으면 `409 DRAFT_ALREADY_OPEN` (초안 1개 규칙)                                                                         |
