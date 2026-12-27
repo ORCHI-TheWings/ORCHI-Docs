@@ -1,4 +1,5 @@
-%% 합주온 ERD · 개정 21 · API 명세 v1.5 반영(E-26) — 한 악보의 파트 이름은 서로 다르다, ScorePart UK(score_id, part_name) · 2026-12-26
+%% 합주온 ERD · 개정 22 · API 명세 v1.6 반영(E-27) — Measure.source_position 추가, 마디의 원본 파일과 쪽과 영역 · 2026-12-27
+%% 개정 21 · API 명세 v1.5 반영(E-26) — 한 악보의 파트 이름은 서로 다르다, ScorePart UK(score_id, part_name) · 2026-12-26
 %% 개정 20 · API 명세 v1.4 반영(E-25) — Score.song_title 삭제, 악보의 이름은 title 하나 · 2026-12-24
 %% 개정 19 · API 명세 v1.3 반영(E-22~E-24) — PartGroup.kind 추가, 서버에 편집 초안을 두지 않고 편집 저장 한 번으로 배포, SHARED 필기를 새 버전으로 이월 · 2026-12-23
 %% 개정 18 · API 명세 v1.0 반영(E-1~E-16) — User.handle → email·password_hash, RefreshToken 추가, 앱 시각 저장, PracticeReport 상태 필드 삭제, Annotation.visibility·detached, removeMember·SYMBOL 추가·삭제, 검토 반영(활성 소속 판정·업로드 검증·PDF 재사용·시각 검사·세션 정리 기준·필기 직렬화·비밀번호 변경) · 2026-11-06
@@ -169,6 +170,7 @@ erDiagram
         string display_number "표시용 마디 번호"
         number play_order "기본 연주 순서"
         boolean is_excluded "연습 진행 제외 여부"
+        json source_position "원본 파일, 쪽, 영역 (선택)"
     }
     MusicElement {
         string element_id PK "버전별 요소 식별자"

@@ -1,7 +1,8 @@
-# 합주온 — Entity 정리 v0.20 (팀 ERD 개정 21 기준)
+# 합주온 — Entity 정리 v0.21 (팀 ERD 개정 22 기준)
 
-> **근거:** `erd.mmd` 개정 21 (2026-12-26) · `api-spec.md` v1.5 §3 (E-1~E-26) · `planning/orci_functional_requirements.md` v0.1 §3.2 / §5.1 / §7 / §8.1.
+> **근거:** `erd.mmd` 개정 22 (2026-12-27) · `api-spec.md` v1.6 §3 (E-1~E-27) · `planning/orci_functional_requirements.md` v0.1 §3.2 / §5.1 / §7 / §8.1.
 > **목적:** ERD·클래스 다이어그램·데이터 흐름도·유즈케이스 UML의 공통 어휘. 필드는 논리 모델이며 SQL DDL이 아니다.
+> **v0.20 → v0.21 변경 (개정 22):** API 명세 v1.6의 E-27 반영. `Measure.source_position` 추가 → 필드 127 → 128. 마디가 원본 악보의 어느 파일, 몇 쪽, 어느 영역인지 담는다. 도식(SVG·HTML)은 아직 개정 18 기준이다.
 > **v0.19 → v0.20 변경 (개정 21, entity·필드·관계 불변):** API 명세 v1.5의 E-26 반영. 한 악보의 파트 이름은 서로 다르다(`UK(score_id, part_name)`). 도식(SVG·HTML)은 아직 개정 18 기준이다.
 > **v0.18 → v0.19 변경 (개정 20):** API 명세 v1.4의 E-25 반영. `Score.song_title` 삭제 → 필드 128 → 127. 악보의 이름은 `title` 하나다. 도식(SVG·HTML)은 아직 개정 18 기준이다.
 > **v0.17 → v0.18 변경 (개정 19):** API 명세 v1.3의 E-22·E-23·E-24 반영. `PartGroup.kind`(PERSONAL·ENSEMBLE) 추가 → 필드 127 → 128. 서버에 편집 초안을 두지 않고 편집 저장 한 번으로 새 버전을 만들어 배포한다 — 초안은 업로드하고 아직 저장하지 않은 첫 버전만 뜻한다. 편집 저장은 SHARED 필기를 새 버전으로 옮긴다. 도식(SVG·HTML)은 아직 개정 18 기준이다. 상세는 §2.1.
@@ -37,7 +38,7 @@
 | 9   | `ScoreVersion`          | B                      | 구조화된 악보 + 배포 버전 (초안/활성/대체됨, 기준 버전; 대상 = Score.group)                | version_id · score_id · base_version_id? · created_by? · published_by? · version_status · created_at · change_summary                                                             | SCORE-005, EDIT-007/008, SHARE-001/004/006, §8.1 |
 | 10  | `ProcessingJob`         | **D 작업**             | 비동기 작업 (악보 인식 · 반주 생성 · PDF 내보내기)                                         | job_id · job_type · version_id · status · attempt · requested_by? · requested_at · started_at? · finished_at? · result_ref? · error_code? · worker_version                        | SCORE-007, READ-008, SHARE-003, ACC-001, NFR-009 |
 | 11  | `ScoreFile`             | B                      | 악보 원본 (PDF·사진 페이지, 파생 버전은 기준 버전 행을 복사해 같은 `file_uri` 공유)        | file_id · version_id · file_uri · file_type · file_order                                                                                                                          | SCORE-001/004/005                                |
-| 12  | `Measure`               | B′ 마디·요소·필기·반주 | 마디 (버전별, 안정 대응키, 연주 순서·제외)                                                 | measure_id · version_id · score_part_id · stable_key · display_number · play_order · is_excluded                                                                                  | READ-004/009, EDIT-004/009, §7.2-2               |
+| 12  | `Measure`               | B′ 마디·요소·필기·반주 | 마디 (버전별, 안정 대응키, 연주 순서·제외, 원본 위치)                                      | measure_id · version_id · score_part_id · stable_key · display_number · play_order · is_excluded · source_position                                                                | READ-004/009, EDIT-004/009, §7.2-2               |
 | 13  | `MusicElement`          | B′                     | 음표·쉼·레터·큐·기호 (원본 위치·인식 상태; SYMBOL은 편집 저장으로 사용자 추가·삭제)        | element_id · measure_id · stable_key · element_type · beat_offset · duration · value_payload · source_position · recognition_status                                               | READ-001~003/005/006/008/009                     |
 | 14  | `Annotation`            | B′                     | 시각적 필기 (SHARED = 관리자가 편집 저장으로 씀, PRIVATE = 본인만)                         | annotation_id · version_id · author_id? · measure_id? · source_position · annotation_type · content_payload · visibility(PRIVATE \| SHARED) · detached                            | EDIT-001/002/005/007                             |
 | 15  | `AccompanimentPart`     | B′                     | 반주 파트                                                                                  | accompaniment_id · version_id · score_part_id · playback_data_ref · availability_status                                                                                           | ACC-001~006                                      |
@@ -168,7 +169,7 @@
 
 ## 6. 다이어그램
 
-도식은 개정 18 기준이다(필드 127개). 개정 19의 `PartGroup.kind`와 편집 저장은 `erd.mmd`와 이 문서에만 있고 아직 그리지 않았다. 개정 20에서 지운 `Score.song_title`은 도식에 남아 있고, 개정 21의 파트 이름 규칙도 아직 그리지 않았다.
+도식은 개정 18 기준이다(필드 127개). 개정 19의 `PartGroup.kind`와 편집 저장은 `erd.mmd`와 이 문서에만 있고 아직 그리지 않았다. 개정 20에서 지운 `Score.song_title`은 도식에 남아 있고, 개정 21의 파트 이름 규칙과 개정 22의 `Measure.source_position`도 아직 그리지 않았다.
 
 | 파일                                                     | 내용                                                                                                |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
