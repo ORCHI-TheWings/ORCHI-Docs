@@ -775,7 +775,7 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 2. `jobId`, `versionId`가 작업과 같은지, 마디·요소·불확실 요소 수가 `summary`와 같은지 확인한다.
 3. `stableKey`가 파트 안에서(마디), 버전 안에서(요소) 겹치지 않는지, `usr-`로 시작하지 않는지 확인한다.
 4. `parts[]`를 `parts[].scorePartId`로 그 악보의 `ScorePart`에 대응시킨다. 모든 `scorePartId`가 그 악보의 파트이고 서로 다르며, 개수가 악보의 파트 수와 같아야 한다. 어긋나면 `result_invalid` (§10 Q3).
-5. `pages[]`의 `(fileOrder, page)`가 겹치지 않는지, 마디와 요소의 `sourcePosition`이 가리키는 `(fileOrder, page)`가 `pages[]`에 있는지 확인한다. 같은 파일의 여러 쪽은 `fileOrder`가 같고 `page`가 다르다. `bbox`는 `null`이거나 `x`, `y`가 0 이상이고 `width`, `height`가 1 이상인 정수 객체여야 한다.
+5. `pages[]`의 `(fileOrder, page)`가 겹치지 않는지, 마디와 요소의 `sourcePosition`이 가리키는 `(fileOrder, page)`가 `pages[]`에 있는지 확인한다. 같은 파일의 여러 쪽은 `fileOrder`가 같고 `page`가 다르다. `bbox`는 `null`이거나 `x`, `y`가 0 이상이고 `width`, `height`가 1 이상인 정수 객체이며, `x + width`가 해당 쪽의 `width` 이하이고 `y + height`가 해당 쪽의 `height` 이하인지 확인한다.
 6. 마디와 요소를 넣는다. `measureId`, `elementId`는 백엔드가 만든다. `isExcluded`는 `false`다. 마디와 요소의 `sourcePosition`은 받은 값을 바꾸지 않고 저장한다. `page`가 없으면 0을 넣어 저장한다.
 
 하나라도 실패하면 아무것도 넣지 않고 `FAILED result_invalid`로 끝낸다. 재시도하지 않는다. 같은 입력이면 같은 결과가 나오기 때문이다.
