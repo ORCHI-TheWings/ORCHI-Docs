@@ -1,5 +1,7 @@
-# 합주온 — API 명세서 v1.6 (1~4단계 완료)
+# 합주온 — API 명세서 v1.7 (1~4단계 완료)
 
+> **v1.6 → v1.7 (2026-12-28, 문서 이슈 #24):** 악보 이미지에서 곡 제목을 읽어 주는 `POST /part-groups/{groupId}/scores/recognize-title`을 추가한다(§5.6). 앱이 악보를 올리는 화면에서 첫 쪽 이미지를 보내면 서버가 AI 서버의 제목 인식에 넘기고 읽은 제목을 돌려준다. 앱은 그 값을 곡명 칸에 채우고 사용자가 고칠 수 있다. 서버는 이미지와 결과를 저장하지 않는다. ERD는 바뀌지 않고 엔드포인트는 77개가 된다.
+>
 > **v1.5 → v1.6 (2026-12-27, 백엔드 이슈 #55):** 마디에 원본 악보에서의 위치 `sourcePosition`을 넣는다(§5.11, E-27). 앱이 원본 악보 위에 판정 결과와 필기를 겹쳐 그리고 쪽을 넘기려면 마디가 어느 파일 몇 쪽의 어느 영역인지 알아야 한다. 서버는 인식 워커가 준 값을 바꾸지 않고 저장해 내려 준다. 좌표는 원본 쪽의 픽셀이고 앱이 쪽 크기로 나눠 쓴다. 엔드포인트는 76개 그대로다.
 >
 > **v1.4 → v1.5 (2026-12-26, 백엔드 이슈 #41):** 한 악보의 파트 이름은 서로 다르다(§5.7, E-26). 이미 있는 이름으로 파트를 만들거나 이름을 바꾸면 `409 PART_NAME_DUPLICATED`다. 서버는 `partName`의 앞뒤 공백을 지우고 저장하며, 길이는 최대 100자다. 엔드포인트는 76개 그대로다.
@@ -14,23 +16,23 @@
 
 ## 1. 공통 규칙
 
-| 항목            | 규칙                                                                                                                                                                                                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 접두사          | 모든 경로는 `/api/v1`로 시작한다. 아래 표의 경로는 접두사를 생략했다.                                                                                                                                                                                                                                                                                         |
-| 리소스 이름     | Entity 이름을 복수형 kebab-case로 그대로 쓴다 (`PartGroup` → `part-groups`).                                                                                                                                                                                                                                                                                  |
-| 중첩            | 얕은 중첩: 목록·생성은 부모 아래(`/scores/{scoreId}/score-versions`), 단건 조회·수정·삭제는 최상위(`/score-versions/{versionId}`).                                                                                                                                                                                                                            |
-| 1:1 하위 리소스 | 부모와 1:1인 Entity는 단수형 하위 리소스로 둔다 (`/practice-sessions/{sessionId}/practice-report`). 없으면 `404`. 현재 해당 Entity는 `PracticeReport` 하나.                                                                                                                                                                                                   |
-| ID              | UUIDv7. DB는 PostgreSQL `uuid` 타입, JSON에서는 문자열.                                                                                                                                                                                                                                                                                                       |
-| JSON 필드       | camelCase (`version_status` → `versionStatus`).                                                                                                                                                                                                                                                                                                               |
-| enum 값         | 영어 UPPER\_SNAKE. 한국어 ERD 값과의 대응은 §2.                                                                                                                                                                                                                                                                                                               |
-| 시각            | 응답은 ISO 8601 UTC(`2026-11-05T09:00:00Z`). 요청의 시각에는 offset이 반드시 있어야 한다(`2026-11-05T18:00:00+09:00` 또는 `Z`). 서버가 UTC로 바꿔 저장하고 offset이 없으면 `400`. 연습 시각(세션·회차)은 앱 시계 기준이며 순서·미래 시각을 검사한다 (§1.5). 날짜 경계(일일 연습시간)는 서버가 `User.timezone`으로 계산한다 — 세션별 시간대는 저장하지 않는다. |
-| 수정            | `PATCH`만 쓴다. 보낸 필드만 바뀐다.                                                                                                                                                                                                                                                                                                                           |
-| 동작            | 상태를 바꾸는 도메인 연산은 `POST /{리소스}/{id}/{동작}`(kebab-case 동사)로 둔다. 예: `POST /score-versions/{versionId}/discard`. `DELETE`는 행을 실제로 지우는 경우에만 쓴다.                                                                                                                                                                                |
-| 성공 응답       | 리소스 본문을 그대로 보낸다. 생성은 `201 Created` + `Location` 헤더, 삭제는 `204 No Content`.                                                                                                                                                                                                                                                                 |
-| 에러 응답       | RFC 9457 Problem Details(`application/problem+json`). 도메인 거부 사유는 확장 필드 `code`에 담는다 (§1.2).                                                                                                                                                                                                                                                    |
-| 페이지네이션    | offset `?page=0&size=20`. 부모 하나에 상한이 있는 목록은 페이지네이션하지 않는다 (§1.1).                                                                                                                                                                                                                                                                      |
-| 인증            | `Authorization: Bearer <accessToken>`. access는 짧게 만료되는 JWT, refresh는 DB에 저장하는 불투명 토큰이며 쓸 때마다 교체한다. `POST /users`·`/auth/login`·`/auth/refresh`는 인증이 필요 없다. `/auth`는 Entity가 아니어서 리소스 이름 규칙의 예외다 (§5.0). 만료 시간은 운영 설정값.                                                                         |
-| 파일            | S3 presigned URL로 앱이 직접 올리고 받는다. 업로드: URL 일괄 발급(`POST /score-versions/{versionId}/score-files/upload-urls`) → S3 `PUT` → 파일 배열 등록(`POST /score-versions/{versionId}/score-files`). 다운로드: 조회 응답의 `downloadUrl`·`downloadUrlExpiresAt`, 만료되면 다시 조회.                                                                    |
+| 항목            | 규칙                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 접두사          | 모든 경로는 `/api/v1`로 시작한다. 아래 표의 경로는 접두사를 생략했다.                                                                                                                                                                                                                                                                                                                                             |
+| 리소스 이름     | Entity 이름을 복수형 kebab-case로 그대로 쓴다 (`PartGroup` → `part-groups`).                                                                                                                                                                                                                                                                                                                                      |
+| 중첩            | 얕은 중첩: 목록·생성은 부모 아래(`/scores/{scoreId}/score-versions`), 단건 조회·수정·삭제는 최상위(`/score-versions/{versionId}`).                                                                                                                                                                                                                                                                                |
+| 1:1 하위 리소스 | 부모와 1:1인 Entity는 단수형 하위 리소스로 둔다 (`/practice-sessions/{sessionId}/practice-report`). 없으면 `404`. 현재 해당 Entity는 `PracticeReport` 하나.                                                                                                                                                                                                                                                       |
+| ID              | UUIDv7. DB는 PostgreSQL `uuid` 타입, JSON에서는 문자열.                                                                                                                                                                                                                                                                                                                                                           |
+| JSON 필드       | camelCase (`version_status` → `versionStatus`).                                                                                                                                                                                                                                                                                                                                                                   |
+| enum 값         | 영어 UPPER\_SNAKE. 한국어 ERD 값과의 대응은 §2.                                                                                                                                                                                                                                                                                                                                                                   |
+| 시각            | 응답은 ISO 8601 UTC(`2026-11-05T09:00:00Z`). 요청의 시각에는 offset이 반드시 있어야 한다(`2026-11-05T18:00:00+09:00` 또는 `Z`). 서버가 UTC로 바꿔 저장하고 offset이 없으면 `400`. 연습 시각(세션·회차)은 앱 시계 기준이며 순서·미래 시각을 검사한다 (§1.5). 날짜 경계(일일 연습시간)는 서버가 `User.timezone`으로 계산한다 — 세션별 시간대는 저장하지 않는다.                                                     |
+| 수정            | `PATCH`만 쓴다. 보낸 필드만 바뀐다.                                                                                                                                                                                                                                                                                                                                                                               |
+| 동작            | 상태를 바꾸는 도메인 연산은 `POST /{리소스}/{id}/{동작}`(kebab-case 동사)로 둔다. 예: `POST /score-versions/{versionId}/discard`. `DELETE`는 행을 실제로 지우는 경우에만 쓴다.                                                                                                                                                                                                                                    |
+| 성공 응답       | 리소스 본문을 그대로 보낸다. 생성은 `201 Created` + `Location` 헤더, 삭제는 `204 No Content`.                                                                                                                                                                                                                                                                                                                     |
+| 에러 응답       | RFC 9457 Problem Details(`application/problem+json`). 도메인 거부 사유는 확장 필드 `code`에 담는다 (§1.2).                                                                                                                                                                                                                                                                                                        |
+| 페이지네이션    | offset `?page=0&size=20`. 부모 하나에 상한이 있는 목록은 페이지네이션하지 않는다 (§1.1).                                                                                                                                                                                                                                                                                                                          |
+| 인증            | `Authorization: Bearer <accessToken>`. access는 짧게 만료되는 JWT, refresh는 DB에 저장하는 불투명 토큰이며 쓸 때마다 교체한다. `POST /users`·`/auth/login`·`/auth/refresh`는 인증이 필요 없다. `/auth`는 Entity가 아니어서 리소스 이름 규칙의 예외다 (§5.0). 만료 시간은 운영 설정값.                                                                                                                             |
+| 파일            | S3 presigned URL로 앱이 직접 올리고 받는다. 업로드: URL 일괄 발급(`POST /score-versions/{versionId}/score-files/upload-urls`) → S3 `PUT` → 파일 배열 등록(`POST /score-versions/{versionId}/score-files`). 다운로드: 조회 응답의 `downloadUrl`·`downloadUrlExpiresAt`, 만료되면 다시 조회. 제목 인식만 이미지를 요청 본문으로 받는다. 악보를 만들기 전이라 올릴 버전이 없고 서버가 저장하지 않기 때문이다 (§5.6). |
 
 ### 1.1 페이지네이션 적용 기준
 
@@ -324,16 +326,39 @@
 | `title`      | string | ✓    | 입력      | `title`       |           |
 | `sourceType` | enum   | ✓    | 생성만    | `source_type` |           |
 
-| 연산            | Method | Path                               | 권한                                            | 페이지 | 비고                                                                                                                                |
-| --------------- | ------ | ---------------------------------- | ----------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 목록            | GET    | `/part-groups/{groupId}/scores`    | `VIEWER(g)`                                     | ✓      |                                                                                                                                     |
-| 목록 (사용자별) | GET    | `/users/{userId}/scores`           | `SELF`                                          | ✓      | 홈 — `VIEWER`가 참인 모든 그룹의 악보. 항목마다 소유 그룹 `{ groupId, name }` 포함. "최근 읽은 악보"는 앱이 기기에 저장 (SCORE-002) |
-| 생성            | POST   | `/part-groups/{groupId}/scores`    | `MANAGER(g)`                                    |        | 총보(최상위 그룹 소유)는 지휘자만                                                                                                   |
-| 조회            | GET    | `/scores/{scoreId}`                | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                                                                                                                     |
-| 수정            | PATCH  | `/scores/{scoreId}`                | `MANAGER(소유 그룹)`                            |        | 본문 `title` (S4)                                                                                                                   |
-| 활성 버전 조회  | GET    | `/scores/{scoreId}/active-version` | `VIEWER(소유 그룹)`                             |        | `activeVersion()`. 첫 배포 전이거나 소유 그룹이 폐기됐으면 `404`                                                                    |
+| 연산             | Method | Path                                            | 권한                                            | 페이지 | 비고                                                                                                                                |
+| ---------------- | ------ | ----------------------------------------------- | ----------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 목록             | GET    | `/part-groups/{groupId}/scores`                 | `VIEWER(g)`                                     | ✓      |                                                                                                                                     |
+| 목록 (사용자별)  | GET    | `/users/{userId}/scores`                        | `SELF`                                          | ✓      | 홈 — `VIEWER`가 참인 모든 그룹의 악보. 항목마다 소유 그룹 `{ groupId, name }` 포함. "최근 읽은 악보"는 앱이 기기에 저장 (SCORE-002) |
+| 생성             | POST   | `/part-groups/{groupId}/scores`                 | `MANAGER(g)`                                    |        | 총보(최상위 그룹 소유)는 지휘자만                                                                                                   |
+| 조회             | GET    | `/scores/{scoreId}`                             | `VIEWER(소유 그룹)` ∨ `HISTORY(그 악보의 버전)` |        |                                                                                                                                     |
+| 수정             | PATCH  | `/scores/{scoreId}`                             | `MANAGER(소유 그룹)`                            |        | 본문 `title` (S4)                                                                                                                   |
+| 활성 버전 조회   | GET    | `/scores/{scoreId}/active-version`              | `VIEWER(소유 그룹)`                             |        | `activeVersion()`. 첫 배포 전이거나 소유 그룹이 폐기됐으면 `404`                                                                    |
+| 제목 인식 (동작) | POST   | `/part-groups/{groupId}/scores/recognize-title` | `MANAGER(g)`                                    |        | 악보를 만들기 전에 첫 쪽 이미지에서 곡 제목을 읽는다. 본문과 규칙은 아래 "제목 인식" (v1.7)                                         |
 
 > 2단계 결과: 삭제는 없다 — Score 폐기는 `deleteGroup`으로만 일어난다 (S5). 새 PDF는 새 Score.
+
+##### 제목 인식 — `recognize-title`
+
+앱의 악보 올리기 화면이 곡명 칸을 채우는 데 쓴다. 사용자가 고른 첫 쪽 이미지를 보내고, 받은 제목을 곡명 칸에 넣는다. 사용자는 그 값을 고칠 수 있다.
+
+```http
+POST /api/v1/part-groups/{groupId}/scores/recognize-title
+Content-Type: image/jpeg
+
+(이미지 바이트)
+```
+
+```json
+{ "title": "봄날의 기억" }
+```
+
+- **요청.** 본문은 이미지 한 장의 바이트 그대로다. `Content-Type`은 `image/jpeg` 또는 `image/png`다. 크기 제한은 악보 이미지 업로드와 같다(운영 설정값, 초기값 15MB). PDF와 HEIC는 받지 않는다. 오선과 쪽 위쪽이 함께 보이는 첫 쪽을 보낸다.
+- **응답.** `200`과 `{ title }`. 제목을 찾지 못했거나 읽은 결과를 믿기 어려우면 `title`이 `null`이고, 앱은 곡명 칸을 그대로 둔다. 제목이 여러 줄이면 서버가 줄바꿈을 공백 하나로 바꿔 한 줄로 준다.
+- **저장하지 않는다.** 서버는 이미지와 읽은 제목을 저장하지 않는다. 악보의 `title`은 앱이 생성 요청에 넣은 값으로만 정해진다.
+- **권한.** 악보 생성과 같은 `MANAGER(g)`다. 악보를 만들 수 없는 그룹에서는 제목도 읽지 않는다.
+- **오류.** `413` 크기 제한을 넘었다. `415` `Content-Type`이 JPEG도 PNG도 아니다. `400 INVALID_IMAGE` 이미지로 읽을 수 없다. `503 TITLE_RECOGNITION_UNAVAILABLE` 제목 인식을 켜지 않았거나 AI 서버가 제때 답하지 않았다. 앱은 어느 오류든 곡명 칸을 그대로 두고 악보 올리기를 막지 않는다.
+- **AI 서버와의 연결.** 서버는 받은 이미지를 AI 서버의 제목 인식 API에 그대로 넘긴다. 형식과 연결 방법은 연동 명세 `ai-backend-spec.md` §3.4와 §5.7에 있다.
 
 #### 5.7 ScorePart — `/score-parts`
 
