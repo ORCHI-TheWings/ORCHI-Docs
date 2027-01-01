@@ -549,7 +549,9 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
                 "noteType": "quarter",
                 "dots": 0,
                 "voice": 1,
-                "staff": 1
+                "staff": 1,
+                "stem": "up",
+                "stemSource": "recovered"
               },
               "sourcePosition": {
                 "fileOrder": 1,
@@ -619,13 +621,15 @@ MusicXML에 없는 정보를 더하는 파일이 아니다. 백엔드 API는 마
 
 `valuePayload` (계약 2 초안. API 명세의 요소 종류가 확정되면(DEC-18) 고친다):
 
-| `elementType`      | 필드                                                                                                                                                                                                                                                        |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NOTE`             | `pitch { step: "A"–"G", alter: -2–2, octave }`, `noteType`(MusicXML `type` 값), `dots`, `voice`, `staff`, `chord`(boolean, 앞 음표와 같은 화음), `tie`(`"start"` · `"stop"` · `"both"` · `null`), `grace`(boolean)                                          |
-| `REST`             | `noteType`, `dots`, `voice`, `staff`, `measureRest`(boolean)                                                                                                                                                                                                |
-| `CUE`              | `NOTE`와 같다                                                                                                                                                                                                                                               |
-| `REHEARSAL_LETTER` | `text`                                                                                                                                                                                                                                                      |
-| `SYMBOL`           | `symbolType` + 종류별 값. `CLEF { sign, line }`, `KEY_SIGNATURE { fifths, mode }`, `TIME_SIGNATURE { beats, beatType }`, `DYNAMIC { value }`, `TEMPO { beatUnit, perMinute, text }`, `ARTICULATION { value, targetStableKey }`, `BARLINE { style, repeat }` |
+| `elementType`      | 필드                                                                                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NOTE`             | `pitch { step: "A"–"G", alter: -2–2, octave }`, `noteType`(MusicXML `type` 값), `dots`, `voice`, `staff`, `chord`(boolean, 앞 음표와 같은 화음), `tie`(`"start"` · `"stop"` · `"both"` · `null`), `grace`(boolean), `stem`(up · down · double · none · null), `stemSource`(original · recovered · null) |
+| `REST`             | `noteType`, `dots`, `voice`, `staff`, `measureRest`(boolean)                                                                                                                                                                                                                                            |
+| `CUE`              | `NOTE`와 같다                                                                                                                                                                                                                                                                                           |
+| `REHEARSAL_LETTER` | `text`                                                                                                                                                                                                                                                                                                  |
+| `SYMBOL`           | `symbolType` + 종류별 값. `CLEF { sign, line }`, `KEY_SIGNATURE { fifths, mode }`, `TIME_SIGNATURE { beats, beatType }`, `DYNAMIC { value }`, `TEMPO { beatUnit, perMinute, text }`, `ARTICULATION { value, targetStableKey }`, `BARLINE { style, repeat }`                                             |
+
+NOTE와 CUE는 각 음의 기둥 방향을 전달한다. 기존 MusicXML의 방향은 `original`, 누락된 방향을 이미지에서 복원하면 `recovered`다. 명시적으로 기둥이 없는 `none`과 미확정 `null`을 구분한다. 미확정이면 두 값이 모두 null이다. REST에는 두 필드가 없으며 이전 결과에서는 NOTE와 CUE에도 없을 수 있다. [기둥 정보와 보정 파일의 구분](onset-v3.md)을 참고한다.
 
 ### 5.6 payload.restoration: 복원 워커가 덧붙이는 부분
 

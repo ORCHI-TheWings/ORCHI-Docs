@@ -2,7 +2,7 @@
 
 ## 백엔드에서 지금 받는 데이터
 
-운영 [DIRECT v2 계약](ai-backend-spec.md)은 그대로다. 워커는 성공 이벤트의 result로 score.musicxml, metadata.json, notation.json의 위치를 알린다. 백엔드는 notation.json을 읽는다. 이 문서의 v3는 AI의 시점 보정 알고리즘 버전이다. 큐 메시지와 notation.json의 schemaVersion은 2다.
+[DIRECT v2 계약](ai-backend-spec.md)의 NOTE와 CUE에 기둥 방향과 출처를 추가한다. 버전과 결과 파일 수는 유지한다. 워커는 성공 이벤트의 result로 score.musicxml, metadata.json, notation.json의 위치를 알린다. 백엔드는 notation.json을 읽는다. 이 문서의 v3는 AI의 시점 보정 알고리즘 버전이다. 큐 메시지와 notation.json의 schemaVersion은 2다.
 
 인식 결과에서 parts[].measures[].elements[]의 beatOffset은 **마디 시작부터 4분음표 단위로 센 시간**이다. duration도 같은 단위다. 예를 들어 6/8박자에서 8분음표 하나는 0.5다. 마디 시작은 0이고, 위치를 모른다는 뜻으로 0을 쓰지 않는다.
 
@@ -15,6 +15,42 @@
 | measures[].sourcePosition                  | fileOrder와 page가 원본 쪽을 가리킨다. bbox는 좌상단 기준 픽셀 x, y, width, height이며 미확정이면 null이다.                 |
 | elements[]                                 | stableKey로 요소를 찾는다. 음표의 성부와 오선은 valuePayload.voice, valuePayload.staff다. 원소 순서로 키를 추측하지 않는다. |
 | elements[].sourcePosition.bbox, confidence | 현재 요소별 위치와 신뢰도는 null일 수 있다. 보정 후보의 확률을 이 필드로 대체하지 않는다.                                   |
+
+## 음표별 기둥 방향과 출처
+
+신규 판독의 `parts[].measures[].elements[].valuePayload`에서 읽는다. 다음은 같은 음표의 MusicXML과 JSON 중 기둥 관련 부분이다.
+
+```xml
+<note id="orchi-recovered-stem-1">
+  <pitch><step>G</step><octave>4</octave></pitch>
+  <duration>1</duration>
+  <voice>1</voice>
+  <type>quarter</type>
+  <stem>up</stem>
+  <staff>1</staff>
+</note>
+```
+
+```json
+{
+  "voice": 1,
+  "staff": 1,
+  "stem": "up",
+  "stemSource": "recovered"
+}
+```
+
+| 판독 상태                    | MusicXML                                                  | stem             | stemSource |
+| ---------------------------- | --------------------------------------------------------- | ---------------- | ---------- |
+| Copista가 이미 기록한 방향   | `<stem>up</stem>` 또는 `<stem>down</stem>`                | up 또는 down     | original   |
+| 이미지에서 보완한 방향       | 같은 stem 요소와 음표의 `orchi-recovered-stem-` 접두사 ID | up 또는 down     | recovered  |
+| 명시된 양방향 또는 기둥 없음 | `<stem>double</stem>` 또는 `<stem>none</stem>`            | double 또는 none | original   |
+| 미확정                       | stem 생략                                                 | null             | null       |
+
+- original에는 Copista가 빔에서 추정해 원래 XML에 쓰는 방향도 포함한다. recovered는 기존 방향이 없고 음표 머리 옆 세로선이 뚜렷할 때만 쓴다. 겹치는 선이나 근거가 약한 음표는 미확정으로 둔다.
+- 화음 구성음과 꾸밈음도 각 음의 값을 읽는다. 성부 번호나 이웃 음표로 방향을 임의 지정하지 않는다. REST와 SYMBOL에는 두 필드를 추가하지 않는다.
+- 기존 저장 결과를 재전송할 때는 필드가 빠질 수 있다. 두 필드가 없으면 미확정으로 처리한다. XML의 note id는 문서 내부 출처 표식이며 백엔드 연결 키로 쓰지 않는다. 원본의 stableKey를 유지한다.
+- 기둥 정보는 기본 인식 출력에서 읽는다. 아래 시점 보정 제안에는 중복 저장하지 않는다. 별도 제안이 없어도 음표별 기둥 정보는 사용할 수 있다.
 
 ## 추가로 검토할 데이터
 
