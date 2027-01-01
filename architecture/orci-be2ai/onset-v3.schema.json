@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "partIndex": {
+          "minimum": 0,
+          "title": "Partindex",
+          "type": "integer"
+        },
+        "measureStableKey": {
+          "minLength": 1,
+          "title": "Measurestablekey",
+          "type": "string"
+        },
+        "elementStableKeys": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Elementstablekeys",
+          "type": "array"
+        },
+        "originalTick": {
+          "minimum": 0,
+          "title": "Originaltick",
+          "type": "integer"
+        },
+        "proposedTick": {
+          "minimum": 0,
+          "title": "Proposedtick",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "partIndex",
+        "measureStableKey",
+        "elementStableKeys",
+        "originalTick",
+        "proposedTick"
+      ],
+      "title": "Change",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "algorithm": {
+      "const": "beadsolver-v3",
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "ticksPerQuarter": {
+      "const": 480,
+      "title": "Ticksperquarter",
+      "type": "integer"
+    },
+    "jobId": {
+      "minLength": 1,
+      "title": "Jobid",
+      "type": "string"
+    },
+    "versionId": {
+      "minLength": 1,
+      "title": "Versionid",
+      "type": "string"
+    },
+    "changes": {
+      "items": {
+        "$ref": "#/$defs/Change"
+      },
+      "title": "Changes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "algorithm",
+    "ticksPerQuarter",
+    "jobId",
+    "versionId",
+    "changes"
+  ],
+  "title": "Proposals",
+  "type": "object"
+}

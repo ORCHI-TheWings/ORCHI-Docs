@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "beadsolver-v3",
+  "ticksPerQuarter": 480,
+  "jobId": "019403a2-7c1e-7b3a-9f10-2f6f0c1d8e01",
+  "versionId": "019403a1-11aa-7d55-8c22-6a0b7e9f4c10",
+  "changes": [
+    {
+      "partIndex": 0,
+      "measureStableKey": "m-0-3",
+      "elementStableKeys": [
+        "e-0-3-20"
+      ],
+      "originalTick": 360,
+      "proposedTick": 300
+    },
+    {
+      "partIndex": 0,
+      "measureStableKey": "m-0-3",
+      "elementStableKeys": [
+        "e-0-3-29"
+      ],
+      "originalTick": 420,
+      "proposedTick": 360
+    }
+  ]
+}
