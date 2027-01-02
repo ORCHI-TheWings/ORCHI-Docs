@@ -209,7 +209,7 @@ AI 서버가 그 자체로 컨테이너라 Docker를 쓸 수 없고 80과 443 �
 | 큐의 작업을 워커에게 나눠 주기  | 같은 단계의 워커들이 같은 큐를 긴 폴링한다. 큐가 메시지 하나를 워커 하나에게만 준다. 작업 단위는 이미지 한 장이다           |
 | 워커가 죽었을 때 작업 되살리기  | 워커는 단계가 끝난 뒤에만 메시지를 지운다. 죽으면 가시성 제한(120초)이 끝난 뒤 큐가 같은 메시지를 다른 워커에게 준다 (§6.3) |
 | 계속 죽게 만드는 작업 걸러 내기 | 수신 횟수가 한도를 넘으면 `FAILED worker_crash_loop`로 끝낸다 (§6.3)                                                        |
-| 죽은 워커 다시 띄우기           | compose의 재시작 정책                                                                                                       |
+| 죽은 워커 다시 띄우기           | compose의 재시작 정책. A15의 배치에서는 `supervisord`의 자동 재시작                                                         |
 | 큐 밖에서 사라진 작업 찾기      | 백엔드 감시 스케줄러의 시간 한도 T와 대기 한도 (§6.4)                                                                       |
 
 ## 4. 처리 흐름
@@ -924,14 +924,14 @@ class StageInputError(Exception):
 | 환경 변수                                                                                   | 내용                                                                                                  |
 | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `ORCI_WORKER_ROLE`                                                                          | `restoration` 또는 `recognition`                                                                      |
-| `ORCI_SQS_ENDPOINT`, `ORCI_RESTORATION_QUEUE`, `ORCI_RECOGNITION_QUEUE`, `ORCI_EVENT_QUEUE` | 큐 주소와 이름. 주소는 같은 서버의 브로커다                                                           |
+| `ORCI_SQS_ENDPOINT`, `ORCI_RESTORATION_QUEUE`, `ORCI_RECOGNITION_QUEUE`, `ORCI_EVENT_QUEUE` | 큐 주소와 이름. 주소는 같은 서버의 브로커다. A15의 배치에서는 터널로 온 `http://127.0.0.1:9324`다     |
 | `ORCI_S3_ENDPOINT`, `ORCI_ALLOWED_BUCKET`, `ORCI_SOURCE_PREFIX`, `ORCI_RESULT_PREFIX`       | 저장소 주소와 허용 범위. 주소는 백엔드 서버 Object Storage의 외부 주소 `https://storage.<도메인>`이다 |
 | `ORCI_MAX_RECEIVE_COUNT`                                                                    | 복원 큐 수신 한도. 초기 3                                                                             |
 | `ORCI_STAGE_MAX_RECEIVE_COUNT`                                                              | 인식 단계 한도. 초기 2                                                                                |
 | `ORCI_UNCERTAIN_THRESHOLD`                                                                  | `UNCERTAIN` 기준값                                                                                    |
 | `ORCI_RESTORATION_STAGE`, `ORCI_RECOGNITION_STAGE`                                          | 단계 구현 선택                                                                                        |
 
-워커 수 N, M은 워커 설정이 아니라 compose의 서비스별 복제 수다.
+워커 수 N, M은 워커 설정이 아니라 compose의 서비스별 복제 수다. A15의 배치에서는 `supervisord`의 프로세스 수다.
 
 자격 증명은 AWS SDK 표준 방식으로 받는다. 이미지나 저장소에 넣지 않는다.
 
@@ -986,4 +986,4 @@ class StageInputError(Exception):
 | Q15 | 복원 이미지를 Object Storage 대신 AI 서버 로컬 디스크에 둘지                                                                            | 서빙 담당                                                        | Object Storage에 둔다                                                                                                                                     |
 | Q16 | 도메인 이름. 큐 주소 `queue.<도메인>`과 Object Storage 외부 주소 `storage.<도메인>`에 쓴다                                              | 서빙 담당                                                        | 문서는 `<도메인>`으로 적는다. 주소는 설정값이라(§7.5, §9) 코드는 도메인 이름에 매이지 않는다                                                              |
 | Q17 | 백엔드 서버의 고정 공인 IP. 프록시의 허용 목록에 넣는다                                                                                 | 서빙 담당                                                        | 고정할 예정이다. 고정할 수 없으면 두 서버를 WireGuard로 묶는다 (§3.4)                                                                                     |
-| Q18 | 제목 인식 API를 AI 서버에서 실행하고 `title.<도메인>` 경로를 여는 일. 같은 토큰을 두 서버에 넣는다                                      | 서빙 담당                                                        | 열기 전에는 백엔드가 기능을 끄고 앱에 `503`을 준다 (§5.7)                                                                                                 |
+| Q18 | 제목 인식 API를 AI 서버에서 실행하고 `title.<도메인>` 경로를 여는 일. 같은 토큰을 두 서버에 넣는다. A15의 배치에서는 SSH 터널로 잇는다  | 서빙 담당                                                        | 열기 전에는 백엔드가 기능을 끄고 앱에 `503`을 준다 (§5.7)                                                                                                 |
