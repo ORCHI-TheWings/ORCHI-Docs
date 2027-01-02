@@ -80,7 +80,7 @@ def fig_mvp_architecture():
             "MVP 구성: 서버 두 대, 바로 경로만 쓴다",
             "백엔드와 AI 서버는 다른 서버다. 백엔드 서버에는 백엔드 Java와 Object Storage(MinIO 컨테이너)가, AI 서버에는 "
             "큐 브로커(ElasticMQ 컨테이너)와 인식 워커 M개가 있다. MVP는 바로 경로(DIRECT)만 쓰고 큐는 인식 큐 "
-            "orci-recognition-requests와 이벤트 큐 orci-job-events 두 개다. 서버를 넘는 연결은 둘이다. 백엔드가 AI 서버의 큐 "
+            "orchi-recognition-requests와 이벤트 큐 orchi-job-events 두 개다. 서버를 넘는 연결은 둘이다. 백엔드가 AI 서버의 큐 "
             "브로커에 SQS API로 붙어 릴레이가 mode가 DIRECT인 JobRequest를 인식 큐에 넣고(SendMessage), 이벤트 소비자가 "
             "이벤트 큐를 긴 폴링해 JobEvent를 가져간다(ReceiveMessage). 인식 워커는 백엔드 서버의 Object Storage에 S3 API로 "
             "붙어 원본을 읽고 결과를 쓴다. 인식 워커는 같은 서버의 인식 큐에서 메시지를 받고 STARTED, SUCCEEDED, FAILED를 "
@@ -98,9 +98,9 @@ def fig_mvp_architecture():
     f.label(600, 432, ["`ReceiveMessage` 긴 폴링", "`JobEvent`를 가져간다"], anchor="end", code_size=10, bg=ZONE)
     f.label(554, 796, "원본 읽기 · 결과 쓰기", bg=ZONE)
 
-    f.node(56, 632, 176, 68, "인식 큐", ["`orci-recognition-requests`", "`JobRequest` · `mode: DIRECT`"],
+    f.node(56, 632, 176, 68, "인식 큐", ["`orchi-recognition-requests`", "`JobRequest` · `mode: DIRECT`"],
            kind="store")
-    f.node(544, 632, 136, 68, "이벤트 큐", ["`orci-job-events`", "`JobEvent`"], kind="store")
+    f.node(544, 632, 136, 68, "이벤트 큐", ["`orchi-job-events`", "`JobEvent`"], kind="store")
     recognition_card(f, 72, 776, "인식 큐 소비 · 원본 내려받기")
     f.node(440, 840, 192, 60, "GPU 1개", ["현재 A100 80GB", "인식 워커 M개가 함께 쓴다"], kind="external")
     f.text(1000, 868, "복원 워커 · 복원 큐 · 복원 단계 구현이 없다", size=12, fill=MUTED, anchor="end")
@@ -121,10 +121,10 @@ def fig_architecture():
             "전체 설계 구성: 서버 두 대, 복원 경로와 바로 경로",
             "백엔드 서버에는 백엔드 Java와 Object Storage가, AI 서버에는 큐 3개를 둔 큐 브로커와 복원 워커 N개, 인식 워커 "
             "M개가 있다. 백엔드의 릴레이는 AI 서버의 큐 브로커에 붙어 요청마다 payload.mode에 따라 JobRequest를 넣는다. "
-            "복원 경로(RESTORE)면 복원 큐 orci-restoration-requests에 넣고, 복원 워커가 복원 단계를 실행한 뒤 JobRequest에 "
-            "payload.restoration을 더해 같은 서버의 인식 큐 orci-recognition-requests에 넣는다. 바로 경로(DIRECT)면 백엔드가 "
+            "복원 경로(RESTORE)면 복원 큐 orchi-restoration-requests에 넣고, 복원 워커가 복원 단계를 실행한 뒤 JobRequest에 "
+            "payload.restoration을 더해 같은 서버의 인식 큐 orchi-recognition-requests에 넣는다. 바로 경로(DIRECT)면 백엔드가 "
             "인식 큐에 바로 넣는다. 인식 워커가 인식 큐를 소비해 인식 단계와 정규화를 실행한다. N은 M보다 작다. 복원 워커는 "
-            "STARTED와 FAILED를, 인식 워커는 SUCCEEDED와 FAILED, 바로 경로의 STARTED를 같은 서버의 이벤트 큐 orci-job-events에 "
+            "STARTED와 FAILED를, 인식 워커는 SUCCEEDED와 FAILED, 바로 경로의 STARTED를 같은 서버의 이벤트 큐 orchi-job-events에 "
             "넣고, 백엔드의 이벤트 소비자가 이벤트 큐를 긴 폴링해 가져간다. 두 워커는 백엔드 서버의 Object Storage에 붙어 "
             "복원 워커는 원본을 읽고 restored.png를 쓰고, 인식 워커는 입력 이미지를 읽고 결과를 쓴다. 모든 워커는 GPU 1개를 "
             "함께 쓴다. 운영(나중)에는 큐가 Amazon SQS Standard, Object Storage가 Amazon S3다. 복원 단계와 인식 단계만 AI 파트 "
@@ -151,10 +151,10 @@ def fig_architecture():
     f.label(752, 648, ["복원 워커: 원본 읽기 · `restored.png` 쓰기", "인식 워커: 입력 이미지 읽기 · 결과 쓰기"],
             anchor="start", bg=ZONE)
 
-    f.node(56, 632, 176, 68, "복원 큐", ["`orci-restoration-requests`", "복원 경로 · `mode: RESTORE`"],
+    f.node(56, 632, 176, 68, "복원 큐", ["`orchi-restoration-requests`", "복원 경로 · `mode: RESTORE`"],
            kind="store")
-    f.node(296, 632, 192, 68, "인식 큐", ["`orci-recognition-requests`", "`JobRequest`"], kind="store")
-    f.node(544, 632, 136, 68, "이벤트 큐", ["`orci-job-events`", "`JobEvent`"], kind="store")
+    f.node(296, 632, 192, 68, "인식 큐", ["`orchi-recognition-requests`", "`JobRequest`"], kind="store")
+    f.node(544, 632, 136, 68, "이벤트 큐", ["`orchi-job-events`", "`JobEvent`"], kind="store")
     stack(f, 56, 776, 208, 136)                                          # restoration workers × N
     f.text(160, 800, "복원 워커 × N", size=14, weight=700, anchor="middle")
     f.text(160, 818, "복원 큐 소비 · 원본 내려받기", size=12, fill=MUTED, anchor="middle")
@@ -213,8 +213,8 @@ def fig_mvp_servers():
 
     f.node(56, 128, 432, 88, "백엔드 Java", ["릴레이 · 이벤트 소비자"])
     f.node(656, 128, 328, 88, "Object Storage", ["MinIO 컨테이너", "원본 이미지 · 결과 파일 3개"], kind="store")
-    f.node(72, 424, 176, 64, "인식 큐", ["`orci-recognition-requests`"], kind="store")
-    f.node(320, 424, 176, 64, "이벤트 큐", ["`orci-job-events`"], kind="store")
+    f.node(72, 424, 176, 64, "인식 큐", ["`orchi-recognition-requests`"], kind="store")
+    f.node(320, 424, 176, 64, "이벤트 큐", ["`orchi-job-events`"], kind="store")
     stack(f, 640, 432, 304, 112)
     f.text(792, 480, "인식 워커 × M", size=14, weight=700, anchor="middle")
     f.text(792, 500, "인식 단계 → 정규화", size=12, fill=MUTED, anchor="middle")
@@ -261,9 +261,9 @@ def fig_servers():
 
     f.node(56, 128, 400, 80, "백엔드 Java", ["릴레이 · 이벤트 소비자"])
     f.node(600, 128, 400, 80, "Object Storage", ["MinIO 컨테이너", "원본 · `restored.png` · 결과 파일 3개"], kind="store")
-    f.node(216, 400, 176, 64, "복원 큐", ["`orci-restoration-requests`"], kind="store")
-    f.node(216, 504, 176, 64, "인식 큐", ["`orci-recognition-requests`"], kind="store")
-    f.node(216, 608, 176, 64, "이벤트 큐", ["`orci-job-events`"], kind="store")
+    f.node(216, 400, 176, 64, "복원 큐", ["`orchi-restoration-requests`"], kind="store")
+    f.node(216, 504, 176, 64, "인식 큐", ["`orchi-recognition-requests`"], kind="store")
+    f.node(216, 608, 176, 64, "이벤트 큐", ["`orchi-job-events`"], kind="store")
     for y, name, sub in ((392, "복원 워커 × N", "복원 단계"), (544, "인식 워커 × M", "인식 단계 → 정규화")):
         stack(f, 600, y, 176, 104)
         f.text(688, y + 46, name, size=14, weight=700, anchor="middle")
@@ -429,8 +429,8 @@ def fig_mvp_sequence():
     """ai-backend-mvp.md §3 처리 흐름. Message text is that section's, numbered in order. Participants are grouped by
     the server they run on (spec §3.4), so every message that crosses the gap between the two zones crosses servers."""
     parts = [("앱", None, 60, 72), ("백엔드", None, 192, 96), ("Object Storage", None, 352, 144),
-             ("인식 큐", "`orci-recognition-requests`", 560, 176), ("인식 워커", None, 736, 112),
-             ("이벤트 큐", "`orci-job-events`", 920, 128)]
+             ("인식 큐", "`orchi-recognition-requests`", 560, 176), ("인식 워커", None, 736, 112),
+             ("이벤트 큐", "`orchi-job-events`", 920, 128)]
     A, B, S, Q, O, E = (cx for _, _, cx, _ in parts)
     msgs = [
         (A, B, ["① 파일 등록", "(`POST score-files`)"], "call-ink", None, "middle"),
@@ -466,9 +466,9 @@ def fig_mvp_sequence():
 def fig_sequence():
     """Spec §4 처리 흐름 (복원 경로). Message text is §4's, numbered in order. Participants are grouped by server."""
     parts = [("앱", None, 52, 56), ("백엔드", None, 140, 72), ("Object Storage", None, 264, 128),
-             ("복원 큐", "`orci-restoration-requests`", 440, 160), ("복원 워커", None, 572, 80),
-             ("인식 큐", "`orci-recognition-requests`", 704, 160), ("인식 워커", None, 836, 80),
-             ("이벤트 큐", "`orci-job-events`", 948, 104)]
+             ("복원 큐", "`orchi-restoration-requests`", 440, 160), ("복원 워커", None, 572, 80),
+             ("인식 큐", "`orchi-recognition-requests`", 704, 160), ("인식 워커", None, 836, 80),
+             ("이벤트 큐", "`orchi-job-events`", 948, 104)]
     A, B, S, Q, R, M, O, E = (cx for _, _, cx, _ in parts)
     msgs = [
         (A, B, ["① 파일 등록", "(`POST score-files`)"], "call-ink", None, "middle"),
@@ -641,7 +641,7 @@ def fig_states():
     f.label(96, 960, "백엔드의 다음 시도가 곧 이 단계의 재시도다", anchor="start")
 
     f.node(96, 820, 120, 40, "복원 단계", ["복원 워커"], name_size=13)
-    f.node(256, 814, 176, 52, "인식 큐", ["`orci-recognition-requests`"], kind="store")
+    f.node(256, 814, 176, 52, "인식 큐", ["`orchi-recognition-requests`"], kind="store")
     f.node(480, 820, 120, 40, "인식 단계", ["인식 워커"], name_size=13)
     diamond(f, 816, 840, 192, 64, ["수신 횟수 <", "단계 한도(초기 2)?"])
     f.node(448, 900, 128, 40, "`SUCCEEDED` 발행", name_size=12)
@@ -698,7 +698,7 @@ def fig_pipeline():
     f.label(560, 336, "`JobRequest` + `payload.restoration`", fill=INK, code_size=10)
     f.path("M248 382 H216", stroke=ACCENT, sw=2)
     f.path("M96 392 V484", stroke=INK)
-    f.node(40, 328, 176, 64, "인식 큐", ["`orci-recognition-requests`", "`JobRequest`"], kind="store")
+    f.node(40, 328, 176, 64, "인식 큐", ["`orchi-recognition-requests`", "`JobRequest`"], kind="store")
     f.node(248, 360, 168, 44, "백엔드", ["바로 경로 · `mode: DIRECT`"], kind="optional", name_size=13)
 
     # recognition worker
@@ -842,7 +842,7 @@ def fig_message_classes():
             "summary)가, FAILED에만 error(JobError: code, retryable, message)가 있다.")
     f.header("09 · 메시지 데이터 타입 — 메시지에는 Object Storage 키만 싣는다", "UML CLASS · §5.1 §5.2 §5.6")
     f.zone(24, 64, 480, 696, "복원 큐 · 인식 큐", "백엔드 → 워커 · `JobRequest`")
-    f.zone(536, 64, 480, 676, "이벤트 큐 `orci-job-events`", "워커 → 백엔드 · `JobEvent`")
+    f.zone(536, 64, 480, 676, "이벤트 큐 `orchi-job-events`", "워커 → 백엔드 · `JobEvent`")
     f.zone(24, 792, 992, 300, "`payload.restoration` · 복원 워커가 덧붙이는 부분", "복원 경로에서만 · 백엔드는 넣지 않는다",
            title_anchor="end")
 

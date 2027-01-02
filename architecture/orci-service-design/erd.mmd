@@ -1,4 +1,5 @@
-%% 합주온 ERD · 개정 22 · API 명세 v1.6 반영(E-27) — Measure.source_position 추가, 마디의 원본 파일과 쪽과 영역 · 2026-12-27
+%% 합주온 ERD · 개정 23 · API 명세 v1.8 반영(E-28) — status_changed_at(User·PartGroup·Membership·ScoreVersion), request_fingerprint(PracticeSession·PracticeRun) 추가, 백엔드 스키마에 있던 컬럼 · 2027-01-02
+%% 개정 22 · API 명세 v1.6 반영(E-27) — Measure.source_position 추가, 마디의 원본 파일과 쪽과 영역 · 2026-12-27
 %% 개정 21 · API 명세 v1.5 반영(E-26) — 한 악보의 파트 이름은 서로 다르다, ScorePart UK(score_id, part_name) · 2026-12-26
 %% 개정 20 · API 명세 v1.4 반영(E-25) — Score.song_title 삭제, 악보의 이름은 title 하나 · 2026-12-24
 %% 개정 19 · API 명세 v1.3 반영(E-22~E-24) — PartGroup.kind 추가, 서버에 편집 초안을 두지 않고 편집 저장 한 번으로 배포, SHARED 필기를 새 버전으로 이월 · 2026-12-23
@@ -104,6 +105,7 @@ erDiagram
         string display_name "표시 이름 (중복 가능)"
         string account_status "활성 · 탈퇴됨 · 탈퇴해도 행 보관 (FK 유지)"
         string timezone "IANA 시간대 · 일일 연습시간 날짜 경계 · 기본 Asia/Seoul"
+        datetime status_changed_at "상태가 마지막으로 바뀐 시각 · 14일 보관 기간의 기준 · API 응답에 없음"
     }
     RefreshToken {
         string token_id PK "리프레시 토큰 식별자"
@@ -120,6 +122,7 @@ erDiagram
         string name "그룹 이름 (악단 또는 파트)"
         string kind "PERSONAL 개인 그룹 (항상 1인) · ENSEMBLE 악단과 하위 그룹 · 생성 후 불변"
         string group_status "활성 · 폐기됨 (deleteGroup)"
+        datetime status_changed_at "상태가 마지막으로 바뀐 시각 · 14일 보관 기간의 기준 · API 응답에 없음"
     }
     Membership {
         string membership_id PK "소속·역할 식별자"
@@ -128,6 +131,7 @@ erDiagram
         string root_group_id FK "소속 트리의 최상위 · UK(user_id, root_group_id) WHERE 활성"
         string role "LEADER 또는 MEMBER · 그룹당 LEADER 1건"
         string membership_status "활성 · 탈퇴됨 · 탈퇴 행 14일 보관, 재가입은 새 행"
+        datetime status_changed_at "상태가 마지막으로 바뀐 시각 · 14일 보관 기간의 기준 · API 응답에 없음"
     }
     Instrument {
         string instrument_id PK "악기 식별자"
@@ -154,6 +158,7 @@ erDiagram
         string version_status "초안 · 활성 · 대체됨 · 폐기됨 · UK(score_id) WHERE 초안 · 활성·대체됨 → 폐기됨은 그룹 삭제 시에만"
         datetime created_at "작성 시각"
         string change_summary "변경 내용 요약"
+        datetime status_changed_at "상태가 마지막으로 바뀐 시각 · 14일 보관 기간의 기준 · API 응답에 없음"
     }
     ScoreFile {
         string file_id PK "원본 파일 식별자"
@@ -221,6 +226,7 @@ erDiagram
         datetime ended_at "종료 시각"
         string session_status "진행 · 종료 · 중단 (일시정지·준비 값 없음)"
         number credited_seconds "ended_at − started_at · 중단이면 마지막 회차 종료까지 · 시작일 귀속"
+        string request_fingerprint "생성 요청 내용의 지문 · 같은 ID 재요청 판별 · API 응답에 없음"
     }
     PracticeRun {
         string run_id PK "수행 식별자"
@@ -229,6 +235,7 @@ erDiagram
         json range_snapshot "실제 수행 구간"
         datetime started_at "수행 시작"
         datetime ended_at "수행 종료"
+        string request_fingerprint "생성 요청 내용의 지문 · 같은 ID 재요청 판별 · API 응답에 없음"
     }
     ComprehensiveFeedback {
         string feedback_id PK "종합 피드백 식별자"

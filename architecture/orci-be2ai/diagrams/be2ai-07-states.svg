@@ -162,7 +162,7 @@
 <rect x="256" y="814" width="176" height="52" fill="#f3f3f3"/>
 <rect x="256" y="814" width="176" height="52" fill="#222222" fill-opacity="0.05" stroke="#6b6b6b" stroke-width="1"/>
 <text x="344.0" y="837.5" font-family="&#x27;Noto Sans KR&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,system-ui,sans-serif" font-size="14" font-weight="700" fill="#222222" text-anchor="middle">인식 큐</text>
-<text x="344.0" y="854.5" font-family="&#x27;Noto Sans KR&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,system-ui,sans-serif" font-size="12" font-weight="400" fill="#454545" text-anchor="middle"><tspan font-family="&#x27;Noto Sans Mono&#x27;,ui-monospace,&#x27;SF Mono&#x27;,Menlo,monospace" font-size="10" font-weight="400" fill="#454545">orci-recognition-requests</tspan></text>
+<text x="344.0" y="854.5" font-family="&#x27;Noto Sans KR&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,system-ui,sans-serif" font-size="12" font-weight="400" fill="#454545" text-anchor="middle"><tspan font-family="&#x27;Noto Sans Mono&#x27;,ui-monospace,&#x27;SF Mono&#x27;,Menlo,monospace" font-size="10" font-weight="400" fill="#454545">orchi-recognition-requests</tspan></text>
 <rect x="480" y="820" width="120" height="40" fill="#ffffff" stroke="#222222" stroke-width="1"/>
 <text x="540.0" y="837.0" font-family="&#x27;Noto Sans KR&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,system-ui,sans-serif" font-size="13" font-weight="700" fill="#222222" text-anchor="middle">인식 단계</text>
 <text x="540.0" y="854.0" font-family="&#x27;Noto Sans KR&#x27;,&#x27;Apple SD Gothic Neo&#x27;,&#x27;Malgun Gothic&#x27;,system-ui,sans-serif" font-size="12" font-weight="400" fill="#6b6b6b" text-anchor="middle">인식 워커</text>
