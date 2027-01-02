@@ -65,7 +65,7 @@ ORCI-Docs(`Capstone-TheWings/ORCI-Docs`) 저장소의 에이전트용 가이드�
 
 | 경로                                       | 내용                                                         |
 | ------------------------------------------ | ------------------------------------------------------------ |
-| `planning/orci_functional_requirements.md` | 합주온 기능별 요구사항 명세서 v0.1 (2026-10-06)              |
+| `planning/orci_functional_requirements.md` | 상세 기획서 v0.12 (2027-01-02). 요구사항 ID와 미결 결정(DEC) |
 | `planning/orci_related_research_report.md` | 관련 연구 조사 보고서 v0.1 (2026-10-06)                      |
 | `planning/orci-points.md`                  | 차별화 후보와 유사 서비스 비교 (2026-10-12). 위 두 문서 기준 |
 
