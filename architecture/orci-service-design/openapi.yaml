@@ -2,7 +2,7 @@
 openapi: 3.1.0
 info:
   title: 합주온 API
-  version: 1.7.0
+  version: 1.8.0
   description: |-
     합주온(Orci) 앱 서버 API. 원본 명세는 `api-spec.md` v1.7 (§1 공통 규칙 · §1.4 권한 술어 · §1.5 검증·동시성 · §2 enum · §5 엔드포인트 77개). 둘 중 하나를 고치면 다른 하나도 함께 고친다.
 
@@ -152,7 +152,7 @@ paths:
       tags: [ 인증 ]
       summary: 토큰 갱신
       operationId: refreshToken
-      description: 본문 `refreshToken`. 새 access·refresh를 발급하고 이전 refresh를 폐기한다. 폐기·만료된 토큰이면 `401` (E-10)
+      description: 본문 `refreshToken`. 새 access·refresh를 발급하고 이전 refresh를 폐기한다. 폐기·만료된 토큰이면 `401 INVALID_REFRESH_TOKEN` (E-10)
       x-permission: ANONYMOUS
       security: []
       requestBody:
@@ -171,11 +171,17 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":
-          description: 폐기·만료된 refresh 토큰
+          description: "`INVALID_REFRESH_TOKEN` 폐기·만료된 refresh 토큰"
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/ProblemDetail"
+                allOf:
+                  - $ref: "#/components/schemas/ProblemDetail"
+                  - type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: [ INVALID_REFRESH_TOKEN ]
   /auth/logout:
     post:
       tags: [ 인증 ]
@@ -229,7 +235,7 @@ paths:
       tags: [ 계정 ]
       summary: 회원가입
       operationId: createUser
-      description: 회원가입
+      description: 회원가입. 이미 가입한 이메일이면 `409 EMAIL_ALREADY_REGISTERED`
       x-permission: ANONYMOUS
       security: []
       requestBody:
@@ -251,11 +257,17 @@ paths:
         "400":
           $ref: "#/components/responses/BadRequest"
         "409":
-          description: 이메일 중복 — `email`은 null이 아닌 값에 유일 키 (E-1). `code` 값은 api-spec에 정해지지 않았다
+          description: "`EMAIL_ALREADY_REGISTERED` 이미 가입한 이메일 — `email`은 null이 아닌 값에 유일 키 (E-1)"
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/ProblemDetail"
+                allOf:
+                  - $ref: "#/components/schemas/ProblemDetail"
+                  - type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: [ EMAIL_ALREADY_REGISTERED ]
   /users/{userId}:
     parameters:
       - $ref: "#/components/parameters/userId"
@@ -1409,7 +1421,7 @@ paths:
                         type: string
                         enum: [ DRAFT_ALREADY_OPEN, VERSION_ALREADY_EXISTS ]
               example:
-                type: https://orci.app/problems/draft-already-open
+                type: https://orchi.fun/problems/draft-already-open
                 title: 다른 편집자의 초안이 열려 있습니다
                 status: 409
                 detail: 이 악보에는 이미 열린 초안이 있습니다.
@@ -1500,7 +1512,7 @@ paths:
                         type: string
                         enum: [ STALE_BASE_VERSION, VERSION_NOT_READY, NOT_SYMBOL ]
               example:
-                type: https://orci.app/problems/stale-base-version
+                type: https://orchi.fun/problems/stale-base-version
                 title: 기준 버전이 현재 활성 버전과 다릅니다
                 status: 409
                 instance: /api/v1/score-versions/0193.../save-edits
@@ -1624,7 +1636,7 @@ paths:
       tags: [ 악보 ]
       summary: 업로드 URL 발급
       operationId: createScoreFileUploadUrls
-      description: "본문 파일 배열 `[{ fileType, contentType, byteSize, fileOrder }]`. 응답 파일마다 `{ uploadUrl, objectKey, expiresAt }` — `objectKey`는 `uploads/{versionId}/{요청자}/…`. 제한(운영 설정값, 초기값): 버전당 PDF 1개(≤ 50MB, ≤ 30쪽) 또는 이미지 JPEG·PNG·HEIC ≤ 30장(장당 ≤ 15MB), PDF와 이미지 혼합 불가. 넘으면 `400`"
+      description: "본문 파일 배열 `[{ fileType, contentType, byteSize, fileOrder }]`. 응답 파일마다 `{ uploadUrl, objectKey, expiresAt }` — `objectKey`는 `uploads/{versionId}/{요청자}/…`. 제한(운영 설정값, 초기값): 버전당 이미지 1장, JPEG 또는 PNG, 15MB 이하. 넘으면 `400 UPLOAD_LIMIT_EXCEEDED`. PDF(1개, ≤ 50MB, ≤ 30쪽)와 HEIC, 여러 장 등록은 다음 단계에서 연다(백엔드 이슈 #42)"
       x-permission: AUTHOR(v)
       requestBody:
         required: true
@@ -1644,11 +1656,17 @@ paths:
                 items:
                   $ref: "#/components/schemas/ScoreFileUploadUrl"
         "400":
-          description: 검증 실패, 또는 업로드 제한 초과
+          description: "검증 실패, 또는 `UPLOAD_LIMIT_EXCEEDED` 업로드 제한 초과"
           content:
             application/problem+json:
               schema:
-                $ref: "#/components/schemas/ProblemDetail"
+                allOf:
+                  - $ref: "#/components/schemas/ProblemDetail"
+                  - type: object
+                    properties:
+                      code:
+                        type: string
+                        enum: [ UPLOAD_LIMIT_EXCEEDED ]
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2622,10 +2640,11 @@ components:
       name: size
       in: query
       required: false
-      description: 페이지 크기 (§1.1)
+      description: 페이지 크기 (§1.1). 1 이상 100 이하
       schema:
         type: integer
         minimum: 1
+        maximum: 100
         default: 20
     scorePartIdFilter:
       name: scorePartId

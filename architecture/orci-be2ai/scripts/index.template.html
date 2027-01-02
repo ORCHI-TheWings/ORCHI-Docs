@@ -152,7 +152,7 @@ footer.src .big{font-size:1.0625rem}
 <header id="top">
   <p class="eyebrow">합주온 ORCI · 백엔드 ↔ AI 워커 연동 명세 · 계약 2</p>
   <h1>MVP에서 AI 파트가 구현할 것은 <code>RecognitionStage</code> 하나다</h1>
-  <p class="lead">이 명세는 백엔드(Java)가 악보 인식 작업을 서빙 워커(Python)에 맡기고 결과를 돌려받는 방법을 정한 계약 2다. 워커는 단계별로 나뉜다. 복원 워커는 AI 파트의 복원 단계를, 인식 워커는 인식 단계를 부른다. 큐 소비, 정규화, 결과 저장, 이벤트 발행은 워커가 하고, 재시도 판정은 백엔드가 한다. 경로는 두 가지다. 복원 경로(<code>RESTORE</code>)는 복원 큐 <code>orci-restoration-requests</code>와 복원 워커를 거쳐 인식 큐 <code>orci-recognition-requests</code>로 가고, 바로 경로(<code>DIRECT</code>)는 백엔드가 인식 큐에 바로 넣는다. 워커는 이벤트 큐 <code>orci-job-events</code>로 진행을 알리고, 메시지에는 Object Storage의 버킷과 키만 싣는다.</p>
+  <p class="lead">이 명세는 백엔드(Java)가 악보 인식 작업을 서빙 워커(Python)에 맡기고 결과를 돌려받는 방법을 정한 계약 2다. 워커는 단계별로 나뉜다. 복원 워커는 AI 파트의 복원 단계를, 인식 워커는 인식 단계를 부른다. 큐 소비, 정규화, 결과 저장, 이벤트 발행은 워커가 하고, 재시도 판정은 백엔드가 한다. 경로는 두 가지다. 복원 경로(<code>RESTORE</code>)는 복원 큐 <code>orchi-restoration-requests</code>와 복원 워커를 거쳐 인식 큐 <code>orchi-recognition-requests</code>로 가고, 바로 경로(<code>DIRECT</code>)는 백엔드가 인식 큐에 바로 넣는다. 워커는 이벤트 큐 <code>orchi-job-events</code>로 진행을 알리고, 메시지에는 Object Storage의 버킷과 키만 싣는다.</p>
   <p class="lead">백엔드와 AI 서버는 물리적으로 다른 서버다. 큐 브로커와 워커는 AI 서버에, Object Storage는 백엔드 서버에 있다. 요청도 응답도 백엔드가 건다. 백엔드가 AI 서버의 큐에 요청을 넣고, 이벤트 큐를 긴 폴링해 결과를 가져간다. 워커는 백엔드 서버의 Object Storage에 직접 붙어 이미지를 읽고 결과를 쓴다. AI 서버가 백엔드 API를 부르는 일은 없다.</p>
   <p class="lead">MVP는 바로 경로만 쓴다. 복원 워커와 복원 큐가 없고 큐는 2개다. AI 파트가 지금 구현할 것은 원본 이미지 한 장을 MusicXML과 메타데이터로 바꾸는 <code>RecognitionStage</code> 하나다.</p>
   <p class="meta">{{para:0:0}}<br>계약 버전 2 · 버전 1은 ORCI-AI 저장소 <code>docs/02-queue-contract.md</code> · 원본: <a href="ai-backend-spec.md">ai-backend-spec.md</a> · <a href="ai-backend-mvp.md">ai-backend-mvp.md</a></p>

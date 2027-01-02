@@ -48,10 +48,10 @@ flowchart LR
     handler -.->|notation.json 읽기| store
 ```
 
-| 큐                                    | 방향               | 메시지                                  |
-| ------------------------------------- | ------------------ | --------------------------------------- |
-| `orci-recognition-requests` (인식 큐) | 백엔드 → 인식 워커 | `JobRequest`, `payload.mode`는 `DIRECT` |
-| `orci-job-events` (이벤트 큐)         | 인식 워커 → 백엔드 | `JobEvent`                              |
+| 큐                                     | 방향               | 메시지                                  |
+| -------------------------------------- | ------------------ | --------------------------------------- |
+| `orchi-recognition-requests` (인식 큐) | 백엔드 → 인식 워커 | `JobRequest`, `payload.mode`는 `DIRECT` |
+| `orchi-job-events` (이벤트 큐)         | 인식 워커 → 백엔드 | `JobEvent`                              |
 
 큐 설정값은 명세 §6.1과 같다.
 
@@ -106,17 +106,17 @@ sequenceDiagram
 
 ## 5. 구성 요소
 
-| 요소             | MVP                                                                               |
-| ---------------- | --------------------------------------------------------------------------------- |
-| 큐               | AI 서버의 ElasticMQ 컨테이너. 큐 2개                                              |
-| Object Storage   | 백엔드 서버의 MinIO 컨테이너                                                      |
-| 워커             | AI 서버 compose의 `recognition-worker` 서비스 M개. `ORCI_WORKER_ROLE=recognition` |
-| 백엔드 경로 설정 | `DIRECT` 고정                                                                     |
-| 리버스 프록시    | AI 서버의 Caddy. `https://queue.<도메인>`, 백엔드 서버 IP만 넘긴다 (명세 §3.4)    |
+| 요소             | MVP                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| 큐               | AI 서버의 ElasticMQ 컨테이너. 큐 2개                                               |
+| Object Storage   | 백엔드 서버의 MinIO 컨테이너                                                       |
+| 워커             | AI 서버 compose의 `recognition-worker` 서비스 M개. `ORCHI_WORKER_ROLE=recognition` |
+| 백엔드 경로 설정 | `DIRECT` 고정                                                                      |
+| 리버스 프록시    | AI 서버의 Caddy. `https://queue.<도메인>`, 백엔드 서버 IP만 넘긴다 (명세 §3.4)     |
 
 AI 서버가 Docker를 쓸 수 없으면 명세 §3.4의 "Docker를 쓸 수 없는 AI 서버" 배치를 쓴다(A15). 큐는 백엔드 서버의 compose에, 인식 워커는 AI 서버의 `supervisord`에 두고 리버스 프록시 대신 SSH 터널로 잇는다.
 
-워커에 필요한 환경 변수는 명세 §7.5에서 `ORCI_RESTORATION_QUEUE`, `ORCI_RESTORATION_STAGE`, `ORCI_MAX_RECEIVE_COUNT`를 뺀 것이다.
+워커에 필요한 환경 변수는 명세 §7.5에서 `ORCHI_RESTORATION_QUEUE`, `ORCHI_RESTORATION_STAGE`, `ORCHI_MAX_RECEIVE_COUNT`를 뺀 것이다.
 
 ## 6. AI 파트가 할 일
 
@@ -136,7 +136,7 @@ AI 파트가 만드는 것은 `RecognitionStage` 구현 하나다. 아래는 서
 워커 코드와 메시지 형식은 바꾸지 않는다. 아래만 더한다.
 
 1. 복원 단계 구현(`RestorationStage`)과 복원 워커 서비스.
-2. 복원 큐 `orci-restoration-requests`.
+2. 복원 큐 `orchi-restoration-requests`.
 3. 백엔드 경로 설정에 `RESTORE` 추가. `RESTORE` 요청은 복원 큐로 발행한다.
 
 깨끗한 악보는 그 뒤에도 바로 경로로 보낼 수 있다. 경로를 누가 고르는지는 정하지 않았다 (명세 §10 Q13).
