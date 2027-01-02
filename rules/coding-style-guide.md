@@ -13,22 +13,25 @@ CI에서 린터를 통과한 PR만 병합합니다. GitHub의 강제 적용 상�
 
 ## 실행 명령
 
-| 파트       | 포맷 자동 정리                        | CI와 동일한 검사                                            |
-| ---------- | ------------------------------------- | ----------------------------------------------------------- |
-| BE (`be/`) | `./gradlew spotlessApply`             | `./gradlew spotlessCheck checkstyleMain checkstyleTest`     |
-| FE         | `npm run format`                      | `npm run format:check && npm run lint && npm run typecheck` |
-| AI (`ai/`) | `ruff format . && ruff check . --fix` | `ruff format --check . && ruff check . && mypy .`           |
+| 파트 | 포맷 자동 정리                                                                        | CI와 동일한 검사                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| BE   | `./gradlew spotlessApply`                                                             | `./gradlew spotlessCheck checkstyleMain checkstyleTest`                                                                   |
+| FE   | `npm run format`                                                                      | `npm run format:check && npm run lint && npm run typecheck`                                                               |
+| AI   | `uv run --locked ruff format src tests && uv run --locked ruff check --fix src tests` | `uv run --locked ruff format --check src tests && uv run --locked ruff check src tests && uv run --locked mypy src tests` |
+
+명령은 각 파트 저장소의 루트에서 실행합니다.
 
 ## CI 병합 기준
 
-| 저장소   | 병합 필수 체크                                         |
-| -------- | ------------------------------------------------------ |
-| Backend  | `pr-title`, `be-lint`, `be-test`, `ai-lint`, `ai-test` |
-| Frontend | `pr-title`, `fe-lint`, `fe-test`                       |
-| Docs     | `pr-title`, `docs-lint`                                |
+| 저장소   | 병합 필수 체크                       |
+| -------- | ------------------------------------ |
+| Backend  | `pr-title`, `be-lint`, `be-test`     |
+| Frontend | `pr-title`, `fe-lint`, `fe-test`     |
+| Docs     | `pr-title`, `docs-lint`              |
+| AI       | 없음. 위 검사 명령을 직접 실행합니다 |
 
 ## 규칙 예외와 변경
 
 - BE: `checkstyle-suppressions.xml`에 팀이 합의한 예외만 둡니다. 현재는 테스트 코드의 Javadoc·메서드명 규칙만 제외합니다.
-- AI: mypy는 `strict` 모드이며, ML 라이브러리 타입 스텁이 없어 `ignore_missing_imports`를 사용합니다.
+- AI: mypy는 `strict` 모드이며, 타입 스텁이 없는 라이브러리(`copisteria`, `tesserocr`, `starlette`)에만 `ignore_missing_imports`를 사용합니다.
 - 규칙을 바꾸려면 PR로 설정 파일과 이 문서를 함께 수정하고, 큰 변경은 [ADR](../adr/0000-template.md)로 남깁니다.
