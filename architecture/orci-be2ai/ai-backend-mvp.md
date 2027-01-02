@@ -114,6 +114,8 @@ sequenceDiagram
 | 백엔드 경로 설정 | `DIRECT` 고정                                                                     |
 | 리버스 프록시    | AI 서버의 Caddy. `https://queue.<도메인>`, 백엔드 서버 IP만 넘긴다 (명세 §3.4)    |
 
+AI 서버가 Docker를 쓸 수 없으면 명세 §3.4의 "Docker를 쓸 수 없는 AI 서버" 배치를 쓴다(A15). 큐는 백엔드 서버의 compose에, 인식 워커는 AI 서버의 `supervisord`에 두고 리버스 프록시 대신 SSH 터널로 잇는다.
+
 워커에 필요한 환경 변수는 명세 §7.5에서 `ORCI_RESTORATION_QUEUE`, `ORCI_RESTORATION_STAGE`, `ORCI_MAX_RECEIVE_COUNT`를 뺀 것이다.
 
 ## 6. AI 파트가 할 일
